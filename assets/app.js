@@ -1,24 +1,19 @@
-// The Machine Inside: course engine
+// Course engine shared by every course (each course folder defines window.COURSE in course.js)
 (function () {
-  const UNITS = [
-    { t: 'Information', l: [['bits', 'Bits & Switches'], ['text', 'Text & Pictures'], ['numbers', 'Negative Numbers & Hex'], ['floats', 'Fractions & Floating Point']] },
-    { t: 'Logic', l: [['transistors', 'Transistors'], ['gates', 'Logic Gates'], ['adders', 'Building an Adder'], ['latches', 'Remembering a Bit'], ['clock', 'The Clock']] },
-    { t: 'The CPU', l: [['alu', 'Registers & the ALU'], ['fetch', 'Fetch, Decode, Execute'], ['assembly', 'Machine Code & Assembly'], ['branches', 'Jumps & Loops'], ['stack', 'The Stack & Function Calls'], ['pipeline', 'Pipelining'], ['modern', 'Modern CPU Tricks']] },
-    { t: 'Memory & Storage', l: [['ram', 'RAM & Addresses'], ['cache', 'Caches'], ['vm', 'Virtual Memory'], ['storage', 'SSDs & Hard Drives']] },
-    { t: 'Input & Output', l: [['bus', 'Buses & Devices'], ['interrupts', 'Interrupts'], ['display', 'Pixels on a Screen']] },
-    { t: 'Software', l: [['boot', 'Booting Up'], ['os', 'The Operating System'], ['processes', 'Processes & Threads'], ['scheduling', 'Scheduling'], ['files', 'File Systems'], ['compilers', 'From Code to Machine']] },
-    { t: 'Networking', l: [['network', 'Packets & IP'], ['tcp', 'TCP: Reliable Delivery'], ['web', 'Loading a Web Page']] },
-    { t: 'The Big Picture', l: [['gpu', 'GPUs & Parallelism'], ['security', 'Security & Exploits'], ['keypress', 'One Keypress, End to End']] },
-  ];
+  const COURSE = window.COURSE, UNITS = COURSE.units;
   const $ = s => document.querySelector(s);
   const store = {
-    get(k, d) { try { return JSON.parse(localStorage.getItem('tmi:' + k)) ?? d; } catch { return d; } },
-    set(k, v) { localStorage.setItem('tmi:' + k, JSON.stringify(v)); },
+    key: k => 'tmi:' + (k === 'theme' ? '' : COURSE.id + ':') + k,
+    get(k, d) { try { return JSON.parse(localStorage.getItem(this.key(k))) ?? d; } catch { return d; } },
+    set(k, v) { localStorage.setItem(this.key(k), JSON.stringify(v)); },
   };
   const ALL = UNITS.flatMap((u, ui) => u.l.map(([id, t], li) => ({ id, t, ui, li, n: u.l.length })));
   const Course = window.Course = { lessons: {}, register(L) { this.lessons[L.id] = L; } };
   let cur = null, leave = [];
   const openUnits = new Set();
+
+  // ---------- brand ----------
+  document.querySelector('.logo .lt').innerHTML = COURSE.brand[0] + ' <b>' + COURSE.brand[1] + '</b>';
 
   // ---------- theme ----------
   const th = store.get('theme', null);
@@ -61,14 +56,16 @@
 
   // ---------- lesson ----------
   function open(id, step) {
-    const L = Course.lessons[id] || Course.lessons[ALL.find(x => Course.lessons[x.id]).id];
+    const first = ALL.find(x => Course.lessons[x.id]);
+    if (!first) { $('#lt').textContent = 'Lessons coming soon'; renderSidebar(); return; }
+    const L = Course.lessons[id] || Course.lessons[first.id];
     const meta = ALL.find(x => x.id === L.id);
     if (!cur || cur.L !== L) {
       cur = { L, meta, st: L.state ? L.state() : {}, i: -1, };
       openUnits.add(meta.ui);
       $('#lt').textContent = meta.t;
       $('#lmeta').innerHTML = `<span class="n">${String(meta.ui + 1).padStart(2, '0')}</span>${UNITS[meta.ui].t}<small>Lesson ${meta.li + 1} of ${meta.n}</small>`;
-      document.title = meta.t + ' · The Machine Inside';
+      document.title = meta.t + ' · ' + COURSE.name;
       renderSidebar();
     }
     go(Math.max(0, Math.min(L.steps.length - 1, step || 0)));
