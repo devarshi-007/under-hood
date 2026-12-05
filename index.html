@@ -53,7 +53,7 @@
     <div>
       <div class="kick">Interactive courses · free · no sign-up</div>
       <h1>Learn how it <em>really</em> works, by playing with it.</h1>
-      <p>Four courses that take you from complete beginner to expert. Every step is a live toy you click, drag and run, with short explanations and real code beside it.</p>
+      <p>Seven courses that take you from complete beginner to expert. Every step is a live toy you click, drag and run, with short explanations and real code beside it.</p>
       <div class="chips"><span>🧩 Hands-on scenes</span><span>⌨️ Arrow keys to step</span><span>💾 Progress saved in your browser</span></div>
     </div>
     <div id="heroArt"></div>
@@ -86,6 +86,15 @@ const COURSES = [
   { id: 'os', name: 'Operating Systems', lvl: 'Beginner → expert', n: 23,
     desc: 'Inside the kernel: system calls, processes and threads, scheduling, locks and deadlock, paging and allocators, file systems and crash safety, up to containers and VMs.',
     units: ['Foundations', 'Processes & Concurrency', 'Memory', 'Storage & Devices', 'Advanced', 'Kernel Internals'] },
+  { id: 'db', name: 'Databases', lvl: 'Beginner → expert', n: 6,
+    desc: 'What happens after you type SELECT: tables and SQL, pages and B-tree indexes, the query planner, transactions and isolation, crash recovery with a write-ahead log, then replication and sharding.',
+    units: ['Foundations', 'The Engine', 'At Scale'] },
+  { id: 'net', name: 'Computer Networks', lvl: 'Beginner → expert', n: 6,
+    desc: 'How the internet really moves your data: DNS lookups, routing and BGP, TCP congestion control, HTTP/1.1 to HTTP/3, the TLS handshake behind the padlock, and CDNs and load balancers.',
+    units: ['Finding Each Other', 'Moving Data', 'Secure & Fast'] },
+  { id: 'dist', name: 'Distributed Systems', lvl: 'Beginner → expert', n: 6,
+    desc: 'Many machines acting as one: failures and partitions, clocks and ordering, replication and consistency, Raft consensus you can break, sharding, and logs with exactly-once delivery.',
+    units: ['Why It Is Hard', 'Agreement', 'At Scale'] },
 ];
 
 // small isometric illustration per course
@@ -113,6 +122,24 @@ const ART = {
     Iso.reset(26); let s = Iso.box(0, 0, 0, 5, 5, 0.6, { cls: 'plain', extra: Iso.textL(2.5, 5, 0.3, 'HARDWARE', '', 10) });
     s += Iso.box(0.3, 0.3, 0.6, 4.4, 4.4, 0.6, { extra: Iso.textL(2.5, 4.7, 0.9, 'KERNEL', '', 10) });
     [[0.6, 0.6], [2.6, 0.6], [0.6, 2.6], [2.6, 2.6]].forEach(([x, y], i) => s += Iso.box(x, y, 1.2, 1.6, 1.6, 0.9 + (i % 2) * 0.4, { cls: i === 3 ? 'on' : '' }));
+    return Iso.svg(s, 20, 200, 200);
+  },
+  db() {
+    Iso.reset(26); let s = Iso.box(0, 0, -0.4, 6, 5, 0.4, { cls: 'board' });
+    for (let i = 0; i < 3; i++) s += Iso.box(0.6, 0.8, i * 0.75, 2.4, 2.4, 0.55, { cls: i === 2 ? 'on' : '' });
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 2; c++) s += Iso.box(3.6 + c * 1, 0.6 + r * 1.2, 0, 0.8, 1, 0.25 + (r === 1 && c === 1 ? 0.5 : 0), { cls: r === 1 && c === 1 ? 'on' : 'plain' });
+    return Iso.svg(s, 20, 200, 200);
+  },
+  net() {
+    Iso.reset(24); const P = [[0, 0], [4, 0.4], [1.6, 2.6], [5.2, 3.2], [0.4, 5], [3.4, 5.6]]; let s = Iso.box(-0.6, -0.6, -0.35, 7.2, 7.4, 0.35, { cls: 'board' });
+    [[0, 1], [0, 2], [1, 2], [1, 3], [2, 3], [2, 4], [3, 5], [4, 5]].forEach(([a, b]) => s += Iso.line([[P[a][0] + .4, P[a][1] + .4, 0.3], [P[b][0] + .4, P[b][1] + .4, 0.3]], a === 2 && b === 3 ? 'wire live' : 'wire'));
+    P.map((p, i) => [p, i]).sort((a, b) => a[0][0] + a[0][1] - b[0][0] - b[0][1]).forEach(([[x, y], i]) => s += Iso.box(x, y, 0, 0.8, 0.8, 0.6 + (i % 3) * 0.3, { cls: i === 2 || i === 3 ? 'on' : '' }));
+    return Iso.svg(s, 20, 200, 200);
+  },
+  dist() {
+    Iso.reset(24); let s = Iso.box(-0.6, -0.6, -0.35, 7.6, 6.2, 0.35, { cls: 'board' }); const N = [[0, 0.4], [3, 0], [5.6, 1.2], [0.6, 3.6], [4, 4]];
+    N.forEach((a, i) => { if (i) s += Iso.line([[N[0][0] + .5, N[0][1] + .5, 1.2], [a[0] + .5, a[1] + .5, 1.2]], 'wire live'); });
+    N.map((p, i) => [p, i]).sort((a, b) => a[0][0] + a[0][1] - b[0][0] - b[0][1]).forEach(([[x, y], i]) => s += Iso.box(x, y, 0, 1, 1, i ? 1.4 : 2.2, { cls: i ? '' : 'on' }));
     return Iso.svg(s, 20, 200, 200);
   },
 };
