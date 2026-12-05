@@ -44,7 +44,6 @@
     $('#tree').innerHTML = h;
     $('#progN').textContent = `${done.length} / ${ALL.length}`;
     $('#progBar').style.width = (done.length / ALL.length * 100) + '%';
-    $('#xp').textContent = store.get('xp', 0);
   }
   $('#tree').addEventListener('click', e => {
     const b = e.target.closest('.unit>button'); if (!b) { if (e.target.closest('a')) document.body.classList.remove('menu'); return; }
@@ -64,7 +63,7 @@
     const L = Course.lessons[id] || Course.lessons[ALL.find(x => Course.lessons[x.id]).id];
     const meta = ALL.find(x => x.id === L.id);
     if (!cur || cur.L !== L) {
-      cur = { L, meta, st: L.state ? L.state() : {}, i: -1, tasks: new Set(store.get('tasks:' + L.id, [])) };
+      cur = { L, meta, st: L.state ? L.state() : {}, i: -1, };
       openUnits.add(meta.ui);
       $('#lt').textContent = meta.t;
       $('#lmeta').innerHTML = `<span class="n">${String(meta.ui + 1).padStart(2, '0')}</span>${UNITS[meta.ui].t}<small>Lesson ${meta.li + 1} of ${meta.n}</small>`;
@@ -82,20 +81,10 @@
     refresh() { renderSide(); },
     onLeave(fn) { leave.push(fn); },
     toast,
-    check(id) {
-      if (cur.tasks.has(id)) return;
-      cur.tasks.add(id); store.set('tasks:' + cur.L.id, [...cur.tasks]);
-      store.set('xp', store.get('xp', 0) + 10); $('#xp').textContent = store.get('xp', 0);
-      const t = cur.L.steps[cur.i].tasks?.find(x => x[0] === id);
-      toast(`✓ ${t ? t[1] : 'Done'} <b>+10 XP</b>`);
-      renderTasks(true);
-      const allTasks = cur.L.steps.flatMap(s => (s.tasks || []).map(x => x[0]));
-      if (allTasks.every(x => cur.tasks.has(x))) markDone();
-    },
   };
   function markDone() {
     const d = store.get('done', []);
-    if (!d.includes(cur.L.id)) { d.push(cur.L.id); store.set('done', d); setTimeout(() => toast('🏅 Lesson complete!'), 2000); renderSidebar(); }
+    if (!d.includes(cur.L.id)) { d.push(cur.L.id); store.set('done', d); setTimeout(() => toast('🏅 Lesson complete!'), 600); renderSidebar(); }
   }
 
   function go(i) {
@@ -108,6 +97,7 @@
     const S = L.steps[i];
     S.scene(api);
     renderCard(); renderSide(); renderStepper();
+    if (i === L.steps.length - 1) markDone();
   }
 
   function renderCard() {
@@ -115,26 +105,18 @@
     const nextL = ALL[ALL.findIndex(x => x.id === L.id) + 1];
     const nextLabel = cur.i < n - 1 ? 'Next: ' + L.steps[cur.i + 1].title : (nextL && Course.lessons[nextL.id] ? 'Next lesson: ' + nextL.t : 'More lessons soon');
     $('#card').innerHTML = `
-      <div class="hd"><span>Step ${cur.i + 1} / ${n}</span><span class="tagp ${S.tag === 'STORY' ? 'story' : ''}">${S.tag || 'Concept'}</span></div>
+      <div class="hd"><span>Step ${cur.i + 1} / ${n}</span><span class="tagp ${S.tag === 'Story' ? 'story' : ''}">${S.tag || 'Concept'}</span></div>
       <h2>${S.title}</h2>${S.body || ''}
       ${S.note ? `<div class="note"><span class="ni">💡</span><div><span class="nl">${S.note[0]}</span>${S.note[1]}</div></div>` : ''}
-      <ul class="tasks" id="tasks"></ul>
       ${S.quiz ? '<div class="quiz" id="quiz"></div>' : ''}
       <div class="navbtns"><button id="bk" ${cur.i === 0 ? 'disabled' : ''}>← Back</button>
       <button class="nx" id="nx" ${cur.i === n - 1 && !(nextL && Course.lessons[nextL.id]) ? 'disabled' : ''}><span>${nextLabel}</span><span>→</span></button></div>`;
     $('#bk').onclick = () => go(cur.i - 1);
     $('#nx').onclick = () => cur.i < n - 1 ? go(cur.i + 1) : (location.hash = '#/' + nextL.id);
-    renderTasks(false);
     if (S.quiz) renderQuiz(S);
   }
-  function renderTasks(anim) {
-    const S = cur.L.steps[cur.i], el = $('#tasks'); if (!el) return;
-    if (!S.tasks) { el.innerHTML = ''; return; }
-    el.innerHTML = '<div class="tt">Try it</div>' + S.tasks.map(([id, t]) =>
-      `<li class="${cur.tasks.has(id) ? 'ok' : ''} ${anim && cur.tasks.has(id) ? 'pop' : ''}"><span class="cb">${cur.tasks.has(id) ? '✓' : ''}</span>${t}</li>`).join('');
-  }
   function renderQuiz(S) {
-    const q = $('#quiz'); let got = 0;
+    const q = $('#quiz');
     q.innerHTML = S.quiz.map((x, qi) => `<div class="qq">${qi + 1}. ${x.q}</div>` + x.o.map((o, oi) => `<button class="op" data-q="${qi}" data-o="${oi}">${o}</button>`).join('') + `<div class="why" id="why${qi}"></div>`).join('');
     const solved = new Set();
     q.onclick = e => {
@@ -142,7 +124,6 @@
       const qi = +b.dataset.q, x = S.quiz[qi]; if (solved.has(qi)) return;
       if (+b.dataset.o === x.a) {
         b.classList.add('right'); solved.add(qi); $('#why' + qi).textContent = x.why || '';
-        if (solved.size === S.quiz.length) api.check('quiz');
       } else { b.classList.remove('wrong'); void b.offsetWidth; b.classList.add('wrong'); }
     };
   }
