@@ -255,7 +255,7 @@
           o.querySelector('#ff').onclick = () => { st.nib = 255; draw(); api.refresh(); api.toast('<b>0xFF</b> = 255, the biggest byte'); };
           draw();
         },
-        code: st => ({ title: 'Three ways to write one byte', lines: [[`0b${bitsOf(st.nib >> 4, 4).join('')}_${bitsOf(st.nib & 15, 4).join('')}`, 'binary'], ['0x' + hx(st.nib), 'hex'], [String(st.nib), 'decimal']].map(([v, c]) => `<span class="n">${v}</span>${' '.repeat(14 - v.length)}<span class="c">// ${c}</span>`).concat([ '', `<span class="c">// ${hx(st.nib >> 4, 1)} × 16 + ${hx(st.nib & 15, 1)} = ${st.nib >> 4} × 16 + ${st.nib & 15} = ${st.nib}</span>`]), hl: [1] }),
+        code: st => ({ title: 'Three ways to write one byte', lines: [[`0b${bitsOf(st.nib >> 4, 4).join('')}${bitsOf(st.nib & 15, 4).join('')}`, 'binary'], ['0x' + hx(st.nib), 'hex'], [String(st.nib), 'decimal']].map(([v, c]) => `<span class="n">${v}</span>${' '.repeat(14 - v.length)}<span class="c">// ${c}</span>`).concat([ '', `<span class="c">// ${hx(st.nib >> 4, 1)} × 16 + ${hx(st.nib & 15, 1)} = ${st.nib >> 4} × 16 + ${st.nib & 15} = ${st.nib}</span>`]), hl: [1] }),
         panel: st => ({ title: 'Nibble → hex digit', rows: [[0, '0000'], [9, '1001'], [10, '1010'], [12, '1100'], [15, '1111']].map(([d, b]) => ({ k: b, sub: d >= 10 ? '= ' + d : '', v: hx(d, 1), hl: d === st.nib >> 4 || d === (st.nib & 15) })),
           foot: `Your byte: <b>${bitsOf(st.nib >> 4, 4).join('')}</b> → ${hx(st.nib >> 4, 1)}, <b>${bitsOf(st.nib & 15, 4).join('')}</b> → ${hx(st.nib & 15, 1)}` }),
       },

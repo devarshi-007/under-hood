@@ -227,7 +227,7 @@
         title: 'Why random writes hurt', tag: 'Play',
         body: `<p>A B-tree updates rows <b>in place</b>: each insert rewrites the whole 8 KB page that holds its key, wherever that page is. With random keys, writes land all over the disk. An append-only <b>log</b> writes rows one after another, packing many rows into each page write.</p>
                <p>Play 32 random inserts into both and compare.</p>`,
-        note: ['Recap', 'The <a href="#/indexes">B-tree lesson</a> ended with a first look at LSM-trees. This lesson takes them apart: the write path, the read path, Bloom filters, compaction and deletes.'],
+        note: ['Recap', 'The <a href="#/indexes">B-tree lesson</a> introduced LSM-trees briefly. This lesson takes them apart: the write path, the read path, Bloom filters, compaction and deletes.'],
         scene(api) {
           const st = api.st; let tm = null;
           const draw = () => {

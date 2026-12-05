@@ -367,7 +367,7 @@
         title: 'Linux CFS: fair by vruntime', tag: 'Play',
         body: `<p>Linux's <b>Completely Fair Scheduler</b> (2007–2023) tracks each task's <b>virtual runtime</b>: CPU time scaled by its weight. Tasks sit in a <b>red-black tree</b> sorted by vruntime, and the scheduler always runs the <b>leftmost</b> one, the task that has had the least.</p>
                <p>Step it. A <code>nice</code> task's vruntime grows faster, so it gets picked less. Click a task to change its nice value.</p>`,
-        note: ['EEVDF', 'Since Linux 6.6 (2023), the <b>EEVDF</b> scheduler replaced CFS’s pick rule: among tasks that are owed CPU ("eligible"), it runs the one with the earliest <i>virtual deadline</i>. Same tree, same weights, better latency.'],
+        note: ['EEVDF', 'Since Linux 6.6 (2023), the <b>EEVDF</b> scheduler replaced CFS’s pick rule: among tasks that are owed CPU ("eligible"), it runs the one with the earliest <i>virtual deadline</i>. Same weights, but the tree is ordered by virtual deadline, for better latency.'],
         scene(api) {
           const st = api.st, tm = timers(api);
           if (!st.cfs) st.cfs = cfsFresh();
@@ -406,7 +406,7 @@
           });
           draw();
         },
-        code: st => code('kernel/sched/fair.c (simplified)', ['// pick: the leftmost node of the rbtree', 'se = __pick_first_entity(cfs_rq);', '//    = rb_first_cached(&cfs_rq->tasks_timeline)', '', '// run, then charge virtual time:', 'curr->vruntime += calc_delta_fair(delta_exec, curr);', '//   delta_exec * 1024 / weight', '', '// put it back in the tree', '__enqueue_entity(cfs_rq, se);'], 'c', st.cfs ? { idle: [], pick: [1, 2], run: [5, 6], reinsert: [9] }[st.cfs.phase] : []),
+        code: st => code('kernel/sched/fair.c (CFS, Linux 6.5 and earlier, simplified)', ['// pick: the leftmost node of the rbtree', 'se = __pick_first_entity(cfs_rq);', '//    = rb_first_cached(&cfs_rq->tasks_timeline)', '', '// run, then charge virtual time:', 'curr->vruntime += calc_delta_fair(delta_exec, curr);', '//   delta_exec * 1024 / weight', '', '// put it back in the tree', '__enqueue_entity(cfs_rq, se);'], 'c', st.cfs ? { idle: [], pick: [1, 2], run: [5, 6], reinsert: [9] }[st.cfs.phase] : []),
         panel: st => { const C = st.cfs; if (!C) return { title: 'CFS', rows: [] }; const t = C.tasks.find(x => x.id === C.sel); return { title: `Task ${t.id} (selected)`, rows: [{ k: 'nice', v: t.nice }, { k: 'weight', sub: 'sched_prio_to_weight', v: wOf(t.nice), hl: true }, { k: 'vruntime grows', sub: 'per 1 ms of CPU', v: (1024 / wOf(t.nice)).toFixed(2) + ' ms' }, { k: 'Picks so far', v: C.picks }], foot: 'Each nice step changes the weight by about 1.25×, so one level ≈ 10% more or less CPU.' }; },
       },
       // 6 ─────────────────────────────

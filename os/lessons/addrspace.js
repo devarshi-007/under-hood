@@ -189,7 +189,7 @@
             draw(); api.refresh(); });
           draw();
         },
-        code: st => ({ title: 'fork.c', lines: [`${K('#include')} &lt;stdio.h&gt;`, `${K('#include')} &lt;unistd.h&gt;`, `${K('int')} x = ${N(42)};`, `${K('int')} main(${K('void')}) {`, `    pid_t pid = fork();`, `    ${K('if')} (pid == ${N(0)}) {             ${C('// child')}`, `        x = ${N(99)};`, `        printf(${S('"[child ] &amp;x = %p, x = %d\\n"')}, &amp;x, x);`, `    } ${K('else')} { wait(NULL);         ${C('// parent')}`, `        printf(${S('"[parent] &amp;x = %p, x = %d\\n"')}, &amp;x, x);`, '    }', '}'], hl: [st.fk.last || 2] }),
+        code: st => ({ title: 'fork.c', lines: [`${K('#include')} &lt;stdio.h&gt;`, `${K('#include')} &lt;unistd.h&gt;`, `${K('#include')} &lt;sys/wait.h&gt;`, `${K('int')} x = ${N(42)};`, `${K('int')} main(${K('void')}) {`, `    pid_t pid = fork();`, `    ${K('if')} (pid == ${N(0)}) {             ${C('// child')}`, `        x = ${N(99)};`, `        printf(${S('"[child ] &amp;x = %p, x = %d\\n"')}, &amp;x, x);`, `    } ${K('else')} { wait(NULL);         ${C('// parent')}`, `        printf(${S('"[parent] &amp;x = %p, x = %d\\n"')}, &amp;x, x);`, '    }', '}'], hl: [(st.fk.last || 2) + 1] }),
         panel: st => ({ title: 'Live state', rows: [{ k: 'Parent x', sub: '&x = 0x5600c3a04010', v: st.fk.px }, { k: 'Child x', sub: '&x = 0x5600c3a04010', v: st.fk.forked ? st.fk.cx : '–', hl: st.fk.cow }, { k: 'Physical pages for x', v: st.fk.cow ? 2 : 1 }], foot: 'Same virtual address, different physical memory. Background: <a href="../computer/index.html#/vm">Virtual memory</a> in the first course.' }),
       },
       // 2 ─────────────────────────────
@@ -303,7 +303,7 @@
         title: '48-bit canonical addresses', tag: 'Deep dive',
         body: `<p>Pointers on x86-64 are 64 bits, but with 4-level paging only <b>48</b> are translated. The top 16 bits must be copies of bit 47: a <b>canonical</b> address. That splits the space into a user half at the bottom and a kernel half at the top.</p>
                <p>Flip bits or try the presets. Anything in between faults instantly.</p>`,
-        note: ['5-level paging', 'Newer Intel and AMD CPUs support <b>LA57</b>: 57-bit addresses, 128 PiB per half. Linux enables it only when a program asks for addresses above 47 bits, so old code that hides tags in the top bits keeps working.'],
+        note: ['5-level paging', 'Newer Intel and AMD CPUs support <b>LA57</b>: 57-bit addresses, 128 PiB in total (64 PiB per half). Linux enables it only when a program asks for addresses above 47 bits, so old code that hides tags in the top bits keeps working.'],
         scene(api) {
           const st = api.st;
           const draw = () => api.svg(bitsSVG(st.ptr));

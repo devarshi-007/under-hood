@@ -266,7 +266,7 @@
           sel(); draw();
         },
         code: st => ({ title: 'What the failover tool runs', lines: [C('# 1. detect: N missed heartbeats (or a lost lease)'), C('# 2. choose the replica with the highest LSN'), sql('SELECT pg_last_wal_receive_lsn();  -- on each'), C('# 3. promote it'), sql('SELECT pg_promote();'), C('# 4. repoint the rest + the clients (DNS/VIP/proxy)'), "primary_conninfo = " + S("'host=A ...'"), C('# 5. old primary: fence, then'), '$ pg_rewind --target-pgdata=/data --source-server=A'], hl: [[], [0], [0], [0], [1, 2], [3, 4], [5, 6], [7, 8]][st.fo.ph] }),
-        panel: st => ({ title: 'Failover', rows: [{ k: 'Phase', v: `${st.fo.ph} / 7`, hl: true }, { k: 'Fencing', v: st.fo.fence ? 'on' : 'off' }, { k: 'Primary', v: st.fo.ph >= 5 ? 'A' : st.fo.ph ? 'none!' : 'original' }], foot: 'With async replication, commits B never received are lost when A was ahead... and A\'s unshipped ones if it had been behind.' }),
+        panel: st => ({ title: 'Failover', rows: [{ k: 'Phase', v: `${st.fo.ph} / 7`, hl: true }, { k: 'Fencing', v: st.fo.fence ? 'on' : 'off' }, { k: 'Primary', v: st.fo.ph >= 5 ? 'A' : st.fo.ph ? 'none!' : 'original' }], foot: 'With async replication, commits that A acknowledged but never shipped to the promoted replica B are lost; pg_rewind discards them from A.' }),
       },
       // 5 ─────────────────────────────
       {
@@ -373,7 +373,7 @@
       // 7 ─────────────────────────────
       {
         title: 'Distributed SQL', tag: 'Deep dive',
-        body: `<p><b>Spanner</b>, <b>CockroachDB</b> and YugabyteDB shard automatically into <b>ranges</b> and replicate each range on 3 nodes with <b>Raft</b> consensus. A write commits once a <b>majority</b> stores it, so any one node can die with no loss and no manual failover.</p>
+        body: `<p><b>Spanner</b>, <b>CockroachDB</b> and YugabyteDB shard automatically into <b>ranges</b> and replicate each range on 3 nodes with a consensus protocol (<b>Raft</b> in CockroachDB and YugabyteDB, <b>Paxos</b> in Spanner). A write commits once a <b>majority</b> stores it, so any one node can die with no loss and no manual failover.</p>
                <p>Kill nodes (click them) and see which ranges survive.</p>`,
         note: ['Clocks', 'Spanner waits out TrueTime\'s uncertainty (a few ms, GPS + atomic clocks) before a commit is visible. CockroachDB uses hybrid logical clocks with a max clock offset (500 ms by default). More in <a href="../dist/index.html">Distributed Systems</a> (Raft, sharding, clocks).'],
         scene(api) {

@@ -130,7 +130,7 @@
       // 4 ─────────────────────────────
       {
         title: 'Flags: notes about the answer', tag: 'Play',
-        body: `<p>Next to the result, the ALU raises little one-bit <b>flags</b>: <b>Z</b> the answer is zero, <b>C</b> it carried out of 8 bits (or borrowed), <b>N</b> the top bit is 1 (negative), <b>V</b> signed overflow.</p>
+        body: `<p>Next to the result, the ALU raises little one-bit <b>flags</b>: <b>Z</b> the answer is zero, <b>C</b> it carried out of 8 bits (for a subtraction, C=1 means it borrowed, as on x86), <b>N</b> the top bit is 1 (negative), <b>V</b> signed overflow.</p>
                <p>Try the presets, then drag the sliders. Programs use flags to make decisions.</p>`,
         note: ['C vs V', 'Same bits, two readings. <b>C</b> means "wrong if you read the bytes as 0–255". <b>V</b> means "wrong if you read them as −128…127". 100 + 100 = 200 is fine unsigned, but 200 is −56 signed: V lights.'],
         scene(api) {

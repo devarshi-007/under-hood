@@ -232,7 +232,7 @@
           l.oninput = () => { st.lam = L[+l.value]; l.nextElementSibling.textContent = st.lam; draw(); api.refresh(); const va = err(fitPoly(11, st.lam), VA); if (!told && va < 0.12) { told = true; api.toast('Same 12 parameters, <b>no longer overfitting</b>'); } };
           draw();
         },
-        code: st => ({ title: 'Weight decay', lines: ['<span class="c"># loss with an L2 penalty</span>', `loss = mse(pred, y) + <span class="n">${st.lam}</span> * (w**<span class="n">2</span>).sum()`, '', '<span class="c"># in PyTorch, built into the optimiser:</span>', 'opt = torch.optim.AdamW(model.parameters(),', '        lr=<span class="n">3e-4</span>, weight_decay=<span class="n">0.1</span>)'], hl: [1] }),
+        code: st => ({ title: 'Weight decay', lines: ['<span class="c"># loss with an L2 penalty</span>', `loss = mse(pred, y) + <span class="n">${st.lam}</span> * (w**<span class="n">2</span>).sum()`, '', '<span class="c"># in PyTorch, AdamW decays weights directly, not via the loss:</span>', 'opt = torch.optim.AdamW(model.parameters(),', '        lr=<span class="n">3e-4</span>, weight_decay=<span class="n">0.1</span>)'], hl: [1] }),
         panel: st => { const w = fitPoly(11, st.lam); return { title: 'λ = ' + st.lam, rows: [{ k: 'Biggest weight', v: Math.max(...w.map(Math.abs)).toFixed(2) }, { k: 'Train error', v: f3(err(w, TR)) }, { k: 'Validation error', v: f3(err(w, VA)), hl: true }], foot: 'Too much λ and the model is forced flat: underfitting again. λ is another hyperparameter tuned on validation data.' }; },
       },
       // 5 ─────────────────────────────

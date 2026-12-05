@@ -81,7 +81,7 @@
     const slot = {}; let ns = 0; VR.forEach(v => { if (A[v] === 'S') slot[v] = `DWORD PTR [rbp-${4 * ++ns}]`; });
     const R = v => A[v] === 'S' ? slot[v] : REGS[A[v]], out = [], MN = { '+': 'add', '-': 'sub', '*': 'imul' };
     let mem = 0;
-    out.push([`; params: x in ${R('x').replace('DWORD PTR ', '')}, y in ${R('y').replace('DWORD PTR ', '')} (allocator's choice)`, -1]);
+    out.push([`; params: x in ${R('x').replace('DWORD PTR ', '')}, y in ${R('y').replace('DWORD PTR ', '')} (simplified: the real ABI passes them in edi and esi)`, -1]);
     if (ns) out.push(['; spilled: ' + VR.filter(v => A[v] === 'S').map(v => v + ' → ' + slot[v].replace('DWORD PTR ', '')).join(', '), -1]);
     PROG.forEach(([d, a, op, b], i) => {
       if (op === 'ret') { if (R(a) !== 'eax') { out.push([`mov eax, ${R(a)}`, i]); if (A[a] === 'S') mem++; } out.push(['ret', i]); return; }

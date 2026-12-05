@@ -548,7 +548,7 @@ window.MiniFE = window.MiniFE || (() => {
         title: 'Lexical vs dynamic scope', tag: 'Deep dive',
         body: `<p>Inside <code>show</code>, which <code>x</code> is meant? <b>Lexical</b> (static) scope says: the one visible where <code>show</code> was <b>written</b>, the global. <b>Dynamic</b> scope says: the most recent one on the <b>call stack</b>, <code>run</code>'s local.</p>
                <p>Almost every modern language is lexical. Run both and compare.</p>`,
-        note: ['Closures', 'Lexical scope is what makes <b>closures</b> work: a function returned from another keeps the variables it was written next to. Emacs Lisp was dynamic by default until 2012 (Emacs 24 added lexical binding).'],
+        note: ['Closures', 'Lexical scope is what makes <b>closures</b> work: a function returned from another keeps the variables it was written next to. Emacs Lisp was purely dynamically scoped until Emacs 24 (2012) added opt-in lexical binding.'],
         scene(api) {
           const st = api.st; const T = [];
           const F = M.frame(api, `<div class="fe-row"><button class="sbtn ${st.dyn ? '' : 'pri'}" data-m="0">Lexical</button><button class="sbtn ${st.dyn ? 'pri' : ''}" data-m="1">Dynamic</button></div>`, `<div class="fe-row"><button class="sbtn pri" data-a="run">▶ Run</button></div>`);

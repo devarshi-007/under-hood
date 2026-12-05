@@ -454,7 +454,7 @@ window.MiniFE = window.MiniFE || (() => {
         title: 'Walking the tree', tag: 'Play',
         body: `<p>To use a tree you <b>walk</b> it: a function visits a node, recursively visits its children, then combines their results. Bottom-up, children first: a <b>post-order</b> walk.</p>
                <p>Here a <b>tree-walking evaluator</b> computes the answer. Step through it and watch values bubble up to the root. Drag the sliders to change x and y.</p>`,
-        note: ['The visitor pattern', 'Real compilers write one walker per job: an evaluator, a type checker, a code generator. Each is a "visitor" with one case per node kind. Python and Ruby once ran this way.'],
+        note: ['The visitor pattern', 'Real compilers write one walker per job: an evaluator, a type checker, a code generator. Each is a "visitor" with one case per node kind. Ruby (before 1.9) once ran this way, and many small scripting languages still do.'],
         scene(api) {
           const st = api.st; let timer = null;
           const F = M.frame(api, `<div class="fe-row"><input class="fe-in" id="ast-v" value="${esc(st.ev)}" spellcheck="false" autocomplete="off" style="max-width:340px"></div><div class="fe-err" id="ast-er"></div>`,

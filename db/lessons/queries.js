@@ -162,7 +162,7 @@
     return ev;
   })();
   const NODES = { sort: [180, 34, 'Sort', 'Key: amount DESC'], join: [180, 118, 'Hash Join', 'o.cust_id = c.id'], scanO: [95, 214, 'Seq Scan orders', ''], hash: [272, 214, 'Hash', ''], scanC: [272, 298, 'Seq Scan customers', "city = 'London'"] };
-  const EXPLAIN2 = ['Sort  (rows=5)', '  Sort Key: o.amount DESC', '  ->  Hash Join  (rows=5)', '        Hash Cond: (o.cust_id = c.id)', '        ->  Seq Scan on orders o  (rows=8)', '        ->  Hash  (rows=2)', '              ->  Seq Scan on customers c  (rows=2)', "                    Filter: (city = 'London')"];
+  const EXPLAIN2 = ['Sort  (rows=5)', '  Sort Key: o.amount DESC', '  ->  Hash Join  (rows=5)', '        Hash Cond: (o.cust_id = c.id)', '        ->  Seq Scan on orders o  (rows=8)', '        ->  Hash  (rows=2)', '              ->  Seq Scan on customers c  (rows=2)', "                    Filter: (city = 'London'::text)"];
   const EXL = { sort: [0, 1], join: [2, 3], scanO: [4], hash: [5], scanC: [6, 7] };
 
   // ───────── Step 3: PostgreSQL-style cost model ─────────
@@ -360,7 +360,7 @@
       {
         title: 'Seq scan or index scan?', tag: 'Play',
         body: `<p>The planner prices every plan in <b>cost units</b>: reading a page sequentially costs <code>seq_page_cost = 1</code>, a random page <code>random_page_cost = 4</code>, processing a row <code>cpu_tuple_cost = 0.01</code>.</p>
-               <p>Slide the <b>selectivity</b> (fraction of rows matching). Few rows: the B-tree from the last lesson wins. Many: each match is a random page jump, and one sequential sweep wins.</p>`,
+               <p>Slide the <b>selectivity</b> (fraction of rows matching). Few rows: the B-tree from the <a href="#/indexes">Indexes</a> lesson wins. Many: each match is a random page jump, and one sequential sweep wins.</p>`,
         note: ['Correlation', 'If the table is physically sorted by the indexed column (pg_stats.correlation ≈ 1), the matching rows sit on neighbouring pages and the index stays cheap for much longer. Toggle it.'],
         scene(api) {
           const st = api.st;
@@ -526,7 +526,7 @@
       {
         title: 'Quick check', tag: 'Recap',
         body: `<p>You type <b>what</b> you want; the planner decides <b>how</b>, by pricing scans and joins with statistics. Click a query to see the plan PostgreSQL would choose.</p>
-               <p>Next: what happens when two queries run <b>at the same time</b> and touch the same rows. Transactions.</p>`,
+               <p>Next: <b>The Query Optimizer</b>, how the planner picks the best of many plans. Later: what happens when two queries run <b>at the same time</b> and touch the same rows.</p>`,
         scene(api) {
           const st = api.st;
           const draw = () => {

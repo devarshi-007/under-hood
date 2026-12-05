@@ -634,7 +634,7 @@ window.MiniFE = window.MiniFE || (() => {
           api.stage.addEventListener('click', e => { const el = e.target.closest('[data-c]'); if (!el) return; const i = +el.dataset.c; st.cs = i; if (!st.cards.includes(i)) st.cards.push(i); paint(); api.refresh(); if (st.cards.length === CS.length) api.toast('All six compile <b>without a single error</b>'); });
           paint();
         },
-        code: st => { const c = CS[st.cs]; return { title: 'gcc -Wall surprise.c', lines: c ? ['<span class="k">#include</span> &lt;stdio.h&gt;', '<span class="k">int</span> main(<span class="k">void</span>) {'].concat(c.c.map(l => '  ' + l)).concat(['}']) : ['<span class="c">// pick a card</span>'], hl: c ? c.c.map((_, i) => i + 2) : [] }; },
+        code: st => { const c = CS[st.cs]; return { title: 'gcc -Wall -Wextra surprise.c', lines: c ? ['<span class="k">#include</span> &lt;stdio.h&gt;', '<span class="k">int</span> main(<span class="k">void</span>) {'].concat(c.c.map(l => '  ' + l)).concat(['}']) : ['<span class="c">// pick a card</span>'], hl: c ? c.c.map((_, i) => i + 2) : [] }; },
         panel: st => { const c = CS[st.cs]; return { title: c ? c.e : 'Implicit conversions', rows: c ? [{ k: 'Result', v: c.r, hl: true }] : [{ k: 'Cards revealed', v: st.cards.length + ' / ' + CS.length }], foot: c ? c.why : 'C applies the <b>usual arithmetic conversions</b>: small types are promoted to int, and mixed signed/unsigned operands become unsigned.' }; },
       },
       // 7 ─────────────────────────────

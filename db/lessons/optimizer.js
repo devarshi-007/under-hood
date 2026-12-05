@@ -245,7 +245,7 @@
         title: 'Dynamic programming', tag: 'Play',
         body: `<p>IBM's <b>System R</b> (Selinger et al., 1979) avoided checking every plan. It finds the best plan for each <b>subset</b> of tables, from pairs upward, and builds bigger plans only from the best smaller ones. Bad sub-plans are thrown away early.</p>
                <p>Step through it. Toggle cross products to prune more.</p>`,
-        note: ['Still in use', 'PostgreSQL\'s <code>standard_join_search</code> is this same bottom-up search. Above 12 tables it switches to a genetic algorithm (GEQO).'],
+        note: ['Still in use', 'PostgreSQL\'s <code>standard_join_search</code> is this same bottom-up search. With 12 or more FROM items it switches to a genetic algorithm (GEQO).'],
         scene(api) {
           const st = api.st; let tmr = null; let EV = dpEvents(st.noCross);
           const draw = () => {
@@ -379,7 +379,7 @@
           draw();
         },
         code: st => { const [c, z] = st.cz, e = Math.round(estCZ(st.czMode, c, z)), a = actualCZ(c, z);
-          return { title: 'Extended statistics (PostgreSQL 10+)', lines: [D.sql('CREATE STATISTICS people_city_zip (dependencies, mcv)'), D.sql('  ON city, zip FROM people;'), D.sql('ANALYZE people;'), '', D.sql(`EXPLAIN ANALYZE SELECT * FROM people`), D.sql(`  WHERE city = '${c}' AND zip = '${z}';`), '', D.esc(`Seq Scan on people  (cost=0.00..2137.00 rows=${Math.max(1, e)} width=40)`), D.esc(`  (actual rows=${a} loops=1)`), '', C('-- dependencies: zip → city has degree 1.00'), D.sql('SELECT dependencies FROM pg_stats_ext;'), '{"2 => 1": 1.000000}'], hl: [7] }; },
+          return { title: 'Extended statistics (PostgreSQL 12+ for mcv)', lines: [D.sql('CREATE STATISTICS people_city_zip (dependencies, mcv)'), D.sql('  ON city, zip FROM people;'), D.sql('ANALYZE people;'), '', D.sql(`EXPLAIN ANALYZE SELECT * FROM people`), D.sql(`  WHERE city = '${c}' AND zip = '${z}';`), '', D.esc(`Seq Scan on people  (cost=0.00..2137.00 rows=${Math.max(1, e)} width=40)`), D.esc(`  (actual rows=${a} loops=1)`), '', C('-- dependencies: zip → city has degree 1.00'), D.sql('SELECT dependencies FROM pg_stats_ext;'), '{"2 => 1": 1.000000}'], hl: [7] }; },
         panel: st => { const [c, z] = st.cz; return { title: 'Selectivities', rows: [{ k: `P(city = ${c})`, v: pCity(c).toFixed(2) }, { k: `P(zip = ${z})`, v: pZip(z).toFixed(3) }, { k: 'Product (independent)', v: (pCity(c) * pZip(z)).toFixed(4) }, { k: 'Real P(both)', v: (actualCZ(c, z) / NP).toFixed(4), hl: true }], foot: 'Functional dependencies help when the pair is consistent, but cannot tell that Paris + 69001 never happens. The multivariate MCV list stores real pair frequencies, so it can.' }; },
       },
       // 5 ─────────────────────────────

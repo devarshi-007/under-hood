@@ -49,8 +49,8 @@
   const inBtn = (x, y, v, id, lab) => `<g class="in ${v ? 'on' : ''}" data-id="${id}"><rect x="${x - 34}" y="${y - 22}" width="68" height="44" rx="10"/><text x="${x}" y="${y + 6}" text-anchor="middle" font-size="18">${v}</text><text class="sub" x="${x}" y="${y - 30}" text-anchor="middle" font-size="12">${lab}</text></g>`;
 
   const ERAS = [
-    { k: 'relay', name: 'Relay', year: '1941', ex: 'Zuse Z3: about 2,600 relays, ~5 Hz', speed: 'milliseconds', note: 'Clicks audibly. Moving metal wears out.' },
-    { k: 'tube', name: 'Vacuum tube', year: '1945', ex: 'ENIAC: 17,468 tubes, 150 kW', speed: 'microseconds', note: 'No moving parts, but hot, power hungry, and tubes burned out often.' },
+    { k: 'relay', name: 'Relay computer', year: '1941', ex: 'Zuse Z3: about 2,600 relays, ~5 Hz', speed: 'milliseconds', note: 'Clicks audibly. Moving metal wears out.' },
+    { k: 'tube', name: 'Tube computer', year: '1945', ex: 'ENIAC: 17,468 tubes, 150 kW', speed: 'microseconds', note: 'No moving parts, but hot, power hungry, and tubes burned out often.' },
     { k: 'trans', name: 'Transistor', year: '1947', ex: 'Bell Labs: Bardeen, Brattain, Shockley', speed: 'faster, cool, tiny', note: 'A solid crystal switch. Nobel Prize in Physics, 1956.' },
     { k: 'chip', name: 'Integrated circuit', year: '1958–71', ex: 'Kilby 1958, Noyce 1959; Intel 4004 (1971): ~2,300', speed: 'today: picoseconds', note: 'Many transistors printed together on one slice of silicon.' },
   ];
@@ -198,7 +198,7 @@
           o.querySelector('#tr-1').onclick = () => set(1);
           draw();
         },
-        code: st => ({ title: 'The switch rule', lines: ['<span class="k">if</span> V_gate > V_threshold:   <span class="c">// 0.35 V here</span>', '    channel = open      <span class="c">// source ↔ drain conduct</span>', '<span class="k">else</span>:', '    channel = closed    <span class="c">// almost no current</span>', '', `<span class="c">// V_gate = ${st.vg.toFixed(2)} V</span>`], hl: st.vg > 0.35 ? [0, 1] : [2, 3] }),
+        code: st => ({ title: 'The switch rule', lines: ['<span class="k">if</span> V_gate > V_threshold:   <span class="c">// 0.35 V here</span>', '    channel = on        <span class="c">// source ↔ drain conduct</span>', '<span class="k">else</span>:', '    channel = off       <span class="c">// almost no current</span>', '', `<span class="c">// V_gate = ${st.vg.toFixed(2)} V</span>`], hl: st.vg > 0.35 ? [0, 1] : [2, 3] }),
         panel: st => ({ title: 'Live state', rows: [{ k: 'Gate voltage', v: st.vg.toFixed(2) + ' V' }, { k: 'Channel', v: st.vg > 0.35 ? 'open' : 'closed', hl: st.vg > 0.35 }, { k: 'As a bit', v: st.vg > 0.35 ? 1 : 0, hl: st.vg > 0.35 }], foot: 'MOSFET = <b>M</b>etal-<b>O</b>xide-<b>S</b>emiconductor <b>F</b>ield-<b>E</b>ffect <b>T</b>ransistor: the name lists its layers, top to bottom.' }),
       },
       // 4 ─────────────────────────────

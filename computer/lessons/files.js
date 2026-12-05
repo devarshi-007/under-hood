@@ -158,7 +158,7 @@
           draw();
         },
         code: st => { const f = FILES[st.fsel];
-          return { title: `$ stat ${f.name}`, lines: [`  File: <span class="s">${f.name}</span>`, `  Size: <span class="n">${f.size}</span>      Blocks: <span class="n">${f.blocks.length}</span>`, `Inode: <span class="n">${f.ino}</span>    Links: <span class="n">1</span>`, `Access: (<span class="n">${f.perm}</span>)  Uid: ada`, 'Modify: 2026-12-05 09:41:07', `blocks → <span class="n">${f.blocks.join(', ')}</span>`], hl: [5] }; },
+          return { title: `$ stat ${f.name}`, lines: [`  File: <span class="s">${f.name}</span>`, `  Size: <span class="n">${f.size}</span>      Blocks: <span class="n">${f.blocks.length * 8}</span>   IO Block: <span class="n">4096</span>`, `Inode: <span class="n">${f.ino}</span>    Links: <span class="n">1</span>`, `Access: (<span class="n">${f.perm}</span>)  Uid: ada`, 'Modify: 2026-12-05 09:41:07', `blocks → <span class="n">${f.blocks.join(', ')}</span>`], hl: [5] }; },
         panel: st => ({ title: '$ ls -i /home/ada', rows: FILES.map((f, k) => ({ k: f.name, sub: f.blocks.length + ' blocks', v: f.ino, hl: k === st.fsel })),
           foot: 'The directory is a tiny table: name on the left, inode number on the right. Renaming a file only edits this table; no data moves.' }),
       },

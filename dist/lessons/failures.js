@@ -615,7 +615,7 @@ window.DSK = window.DSK || (() => {
         title: 'Quick check', tag: 'Recap',
         body: `<p>A distributed system is <b>several computers that only talk through messages</b>. Messages get lost and delayed, nodes crash, and partitions split the cluster, and nobody can tell which happened.</p>
                <p>Play chaos monkey: unleash random faults, crash nodes, cut links. Toggle <b>slow-link mode</b> and click a link to make it laggy. Next: if you can't trust messages, can you trust <b>clocks</b>?</p>`,
-        note: ['Chaos engineering', 'Netflix built <b>Chaos Monkey</b> (2011) to kill production servers at random on purpose, so engineers had to design for failure every day.'],
+        note: ['Chaos engineering', 'Netflix built <b>Chaos Monkey</b> (around 2010) to kill production servers at random on purpose, so engineers had to design for failure every day.'],
         scene(api) {
           const st = api.st; let slowMode = false;
           meshScene(api, { slowMode: () => slowMode });

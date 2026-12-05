@@ -192,7 +192,7 @@
         title: 'Why 0.1 + 0.2 ≠ 0.3', tag: 'Big idea',
         body: `<p>Since 0.1 never ends in binary, the computer stores the <b>nearest value it can</b>. So do 0.2 and 0.3. The tiny errors add up, and 0.1 + 0.2 lands on a <b>different neighbour</b> than 0.3.</p>
                <p>Pick numbers and compare the exact values really stored (64-bit doubles here).</p>`,
-        note: ['Rule of thumb', 'It\'s the hardware, not the language: Python, JavaScript, C and Java all print <code>0.30000000000000004</code>. Compare floats with a tolerance, and never use them for money.'],
+        note: ['Rule of thumb', 'It\'s the hardware, not the language: Python, JavaScript and Java all print <code>0.30000000000000004</code> (C does too with <code>%.17g</code>). Compare floats with a tolerance, and never use them for money.'],
         scene(api) {
           const st = api.st;
           const draw = () => {
@@ -264,7 +264,7 @@
           o.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { inp.value = b.dataset.v; set(+b.dataset.v); });
           draw();
         },
-        code: st => ({ title: 'C', lines: [`<span class="k">float</span> f = <span class="n">${st.gx}</span>f;`, 'printf(<span class="s">"%.1f"</span>, f);', `<span class="c">// prints ${Math.fround(st.gx) >= 1e9 ? exact(Math.fround(st.gx)) + '.0' : exact(Math.fround(st.gx)).replace(/^(\d+)$/, '$1.0').replace(/^(\d+\.\d).*$/, '$1')}</span>`, '', `<span class="k">float</span> big = <span class="n">16777216</span>f;`, `big = big + <span class="n">1</span>;   <span class="c">// still 16777216!</span>`], hl: [2] }),
+        code: st => ({ title: 'C', lines: [`<span class="k">float</span> f = <span class="n">${st.gx}${Number.isInteger(st.gx) ? ".0" : ""}</span>f;`, 'printf(<span class="s">"%.1f"</span>, f);', `<span class="c">// prints ${Math.fround(st.gx) >= 1e9 ? exact(Math.fround(st.gx)) + '.0' : exact(Math.fround(st.gx)).replace(/^(\d+)$/, '$1.0').replace(/^(\d+\.\d).*$/, '$1')}</span>`, '', `<span class="k">float</span> big = <span class="n">16777216</span>f;`, `big = big + <span class="n">1</span>;   <span class="c">// still 16777216!</span>`], hl: [2] }),
         panel: st => ({ title: 'Gap between neighbours', rows: [[1, '0.00000012'], [1000, '0.000061'], [1e6, '0.0625'], [16777216, '2'], [1e10, '1024']].map(([v, g]) => ({ k: 'near ' + v.toLocaleString('en-US'), v: g, hl: Math.abs(Math.log2(st.gx) - Math.log2(v)) < 1.5 })),
           foot: 'A 64-bit <b>double</b> has 53 bits of precision, so it holds every whole number up to 9,007,199,254,740,992 (2<sup>53</sup>).' }),
       },

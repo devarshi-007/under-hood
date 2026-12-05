@@ -213,7 +213,7 @@
           draw();
         },
         code: st => ({ title: 'Backup commands', lines: [C('# logical: custom format, compressed, restorable per table'), `pg_dump -Fc ${st.par ? '' : ''}-d shop -f shop.dump`, `pg_restore ${st.par ? '-j 4 ' : ''}-d shop_new shop.dump`, st.par ? C('# (parallel dump needs the directory format: pg_dump -Fd -j 4)') : '', '', C('# physical: a consistent copy of the data directory'), 'pg_basebackup -D /backups/base -Ft -z -X stream -P', '', C('# real teams use a tool that also manages WAL:'), C('# pgBackRest, Barman, WAL-G')], hl: [1, 6] }),
-        panel: st => { const b = backupTimes(st.gb, st.par); return { title: 'Restore time', rows: [{ k: 'Logical restore', v: hrs(b.restoreL), hl: true }, { k: 'Physical restore', v: hrs(b.restoreP) }, { k: 'Ratio', v: (b.restoreL / b.restoreP).toFixed(1) + '×' }], foot: 'Index builds dominate logical restores of big databases. Physical restores move bytes at disk/network speed.' }; },
+        panel: st => { const b = backupTimes(st.gb, st.par); return { title: 'Restore time (illustrative)', rows: [{ k: 'Logical restore', v: hrs(b.restoreL), hl: true }, { k: 'Physical restore', v: hrs(b.restoreP) }, { k: 'Ratio', v: (b.restoreL / b.restoreP).toFixed(1) + '×' }], foot: 'Index builds dominate logical restores of big databases. Physical restores move bytes at disk/network speed.' }; },
       },
       // 2 ─────────────────────────────
       {

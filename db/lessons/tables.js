@@ -445,7 +445,7 @@
         },
         code: st => ({ title: 'The query', lines: [DBK.sql('SELECT c.name, o.item, o.amount'), DBK.sql('FROM customers c'), DBK.sql(`${st.jl ? 'LEFT JOIN' : 'JOIN'} orders o ON o.customer_id = c.id;`), '', C('-- what the engine does (nested loop):'), K('for') + ' c ' + K('in') + ' customers:', '    ' + K('for') + ' o ' + K('in') + ' orders:', '        ' + K('if') + ' o.customer_id == c.id: emit(c, o)', st.jl ? '    ' + K('if') + ' no match: emit(c, NULL)' : C('    # unmatched customers are dropped')],
           hl: st.jk >= 35 ? [2] : [7] }),
-        panel: st => ({ title: 'Join progress', rows: [{ k: 'Comparisons', v: Math.min(st.jk, 35) + ' / 35', hl: true }, { k: 'Join type', v: st.jl ? 'LEFT' : 'INNER' }, { k: 'Cost shape', v: 'n × m' }], foot: '5 × 7 = 35 is nothing, but 1 million × 1 million is 10¹². Lesson 3 races smarter join algorithms.' }),
+        panel: st => ({ title: 'Join progress', rows: [{ k: 'Comparisons', v: Math.min(st.jk, 35) + ' / 35', hl: true }, { k: 'Join type', v: st.jl ? 'LEFT' : 'INNER' }, { k: 'Cost shape', v: 'n × m' }], foot: '5 × 7 = 35 is nothing, but 1 million × 1 million is 10¹². The Query Planning lesson races smarter join algorithms.' }),
       },
       // 4 ─────────────────────────────
       {
@@ -547,7 +547,7 @@
         title: 'Say what, not how', tag: 'Deep dive',
         body: `<p>SQL is <b>declarative</b>: you describe the result, never the loops. The database's <b>query planner</b> picks one of many equivalent <b>plans</b>, all returning the same rows with very different amounts of work.</p>
                <p>Compare three plans for one query and drag the filter threshold.</p>`,
-        note: ['Coming up', 'Plan C uses an <b>index</b>, the subject of the next lesson. Lesson 3 shows how PostgreSQL estimates costs and prints plans with <code>EXPLAIN</code>.'],
+        note: ['Coming up', 'Plan C uses an <b>index</b>, the subject of the <a href="#/indexes">Pages, Indexes & B-Trees</a> lesson. The <a href="#/queries">Query Planning</a> lesson shows how PostgreSQL estimates costs and prints plans with <code>EXPLAIN</code>.'],
         scene(api) {
           const st = api.st;
           const draw = () => {
@@ -577,7 +577,7 @@
       {
         title: 'Quick check', tag: 'Recap',
         body: `<p>Tables hold typed rows, keys identify them, SQL describes the answer and the engine finds it. The playground is yours: try a query of your own.</p>
-               <p>Next: where those rows physically live on disk, and how an <b>index</b> finds one in a million with a handful of reads.</p>`,
+               <p>Next: <b>Advanced SQL</b> (subqueries, CTEs and window functions). Later we look at where those rows physically live on disk and how an <b>index</b> finds one in a million with a handful of reads.</p>`,
         scene: playground, code: pgCode, panel: pgPanel,
         quiz: [
           { q: 'Why does <code>orders</code> store <code>customer_id</code> instead of the customer\'s name and city?', o: ['It is faster to type', 'So each fact lives in one place and can\'t drift (normalisation)', 'SQL can\'t store text in two tables'], a: 1, why: 'Repeating facts invites update, deletion and insertion anomalies; a foreign key points at the single copy.' },

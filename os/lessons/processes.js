@@ -223,7 +223,7 @@
         title: 'fork(): clone yourself', tag: 'Play',
         body: `<p><code>fork()</code> creates a new process that is a near-exact copy of the caller. It returns <b>twice</b>: the child's PID in the parent, and 0 in the child.</p>
                <p>Copying all memory would be slow, so Linux uses <b>copy-on-write</b>: both share the same pages, marked read-only, and a page is copied only when someone writes to it. Fork, then write.</p>`,
-        note: ['Why it\'s fast', 'Forking even a process with gigabytes of memory takes well under a millisecond: only the page tables are copied, not the data.'],
+        note: ['Why it\'s fast', 'Forking is fast because only the page tables are copied, not the data: a small process forks in a fraction of a millisecond, though one with many gigabytes can still take tens of milliseconds.'],
         scene(api) {
           const st = api.st;
           const VP = ['code', 'data: x', 'heap', 'stack'];

@@ -61,7 +61,7 @@ window.AIK = window.AIK || (() => {
   const TOOLDEF = ['tools = [{', '    "name": "get_weather",', '    "description": "Current weather for a city.",', '    "input_schema": {', '        "type": "object",', '        "properties": {', '            "city": {"type": "string"},', '        },', '        "required": ["city"],', '    },', '}]'];
 
   // ---------- 4. the loop ----------
-  const LOOP = ['messages = [{"role": "user",', '             "content": "Weather in Paris?"}]', 'while True:', '    response = client.messages.create(', '        model="claude-opus-5-5",', '        max_tokens=16000,', '        tools=tools, messages=messages)', '    if response.stop_reason == "end_turn":', '        break', '    messages.append({"role": "assistant",', '                     "content": response.content})', '    results = [{"type": "tool_result",', '                "tool_use_id": b.id,', '                "content": run_tool(b.name, b.input)}', '               for b in response.content', '               if b.type == "tool_use"]', '    messages.append({"role": "user", "content": results})', 'print(response.content[0].text)'];
+  const LOOP = ['messages = [{"role": "user",', '             "content": "Weather in Paris?"}]', 'while True:', '    response = client.messages.create(', '        model="claude-opus-5-5",', '        max_tokens=16000,', '        tools=tools, messages=messages)', '    if response.stop_reason != "tool_use":', '        break', '    messages.append({"role": "assistant",', '                     "content": response.content})', '    results = [{"type": "tool_result",', '                "tool_use_id": b.id,', '                "content": run_tool(b.name, b.input)}', '               for b in response.content', '               if b.type == "tool_use"]', '    messages.append({"role": "user", "content": results})', 'print(response.content[0].text)'];
   const STAGES = [
     ['You ask', 'Your app puts the user\'s question in messages.', [0, 1], 0],
     ['Claude asks for a tool', 'Claude replies with stop_reason "tool_use" and a tool_use block: get_weather({"city": "Paris"}).', [3, 4, 5, 6], 1],
@@ -131,7 +131,7 @@ window.AIK = window.AIK || (() => {
         title: 'Structured output', tag: 'Concept',
         body: `<p>Instead, give the model a <b>schema</b>: the exact fields and types you need. With the SDK you describe it as a Pydantic class, and <code>messages.parse</code> returns a ready-made Python object.</p>
                <p>Pick a messy email and extract.</p>`,
-        note: ['Why it works', 'With structured outputs the model\'s generation is constrained to the schema, so the JSON always parses and has every required field. You still check the values make sense.'],
+        note: ['Why it works', 'With structured outputs the model\'s generation is constrained to the schema, so the JSON parses and has every required field (unless the reply was cut off by max_tokens or refused, so check stop_reason). You still check the values make sense.'],
         scene(api) {
           const st = api.st; let tm = null;
           const draw = () => {
@@ -274,7 +274,7 @@ window.AIK = window.AIK || (() => {
           o.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { st.cand = +b.dataset.c; o.querySelectorAll('[data-c]').forEach(x => x.classList.toggle('act', x === b)); draw(); api.refresh(); });
           draw();
         },
-        code: st => K.code('Validating with Pydantic', ['from typing import Literal', 'from pydantic import BaseModel, ValidationError', '', 'class WeatherInput(BaseModel):', '    model_config = {"extra": "forbid"}', '    city: str', '    units: Literal["celsius", "fahrenheit"] = "celsius"', '', 'try:', '    args = WeatherInput.model_validate(block.input)', '    out = get_weather(args.city, args.units)', 'except ValidationError as e:', '    out, is_error = str(e), True'], validate(CANDS[st.cand][1], SCHEMA).length ? [11, 12] : [9, 10]),
+        code: st => K.code('Validating with Pydantic', ['from typing import Literal', 'from pydantic import BaseModel, ValidationError', '', 'class WeatherInput(BaseModel):', '    model_config = {"extra": "forbid"}', '    city: str', '    units: Literal["celsius", "fahrenheit"] = "celsius"', '', 'is_error = False', 'try:', '    args = WeatherInput.model_validate(block.input)', '    out = get_weather(args.city, args.units)', 'except ValidationError as e:', '    out, is_error = str(e), True'], validate(CANDS[st.cand][1], SCHEMA).length ? [12, 13] : [10, 11]),
         panel: st => { const e = validate(CANDS[st.cand][1], SCHEMA); return { title: 'Checker', rows: [{ k: 'Input', v: CANDS[st.cand][0] }, { k: 'Errors', v: e.length, hl: e.length > 0 }, { k: 'Run the tool?', v: e.length ? 'no' : 'yes' }], foot: 'Validate even with strict schemas: a schema can\'t know that “Atlantis” isn\'t a real city.' }; },
       },
       // 7 ─────────────────────────────

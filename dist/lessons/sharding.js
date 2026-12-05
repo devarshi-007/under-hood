@@ -232,7 +232,7 @@ window.DSK = window.DSK || (() => {
           });
           draw();
         },
-        code: st => code('Modulo placement', ['def node_for(key):', `    return hash(key) % N    # N = ${st.mod.N}`, '', '# N -> N+1: a key stays only if', '#   hash % N == hash % (N+1)', `# ideal move: 1/${st.mod.N} = ${Math.round(100 / st.mod.N)}%`], 'py', [1]),
+        code: st => code('Modulo placement', ['def node_for(key):', `    return hash(key) % N    # N = ${st.mod.N}`, '', '# N -> N+1: a key stays only if', '#   hash % N == hash % (N+1)', `# ideal move: 1/${st.mod.N + 1} = ${Math.round(100 / (st.mod.N + 1))}%`], 'py', [1]),
         panel: st => { const M = st.mod, mv = M.prev !== null ? KEYS.filter(k => hash32(k) % M.prev !== hash32(k) % M.N).length : 0; return { title: 'hash % N', rows: [{ k: 'Nodes', v: M.N }, { k: 'Keys moved last change', v: M.prev !== null ? mv + ' / ' + KEYS.length : '–', hl: true }, { k: 'Moved %', v: M.prev !== null ? Math.round(mv / KEYS.length * 100) + '%' : '–' }, { k: 'Minimum necessary', v: M.prev !== null ? Math.round(100 * Math.abs(M.N - M.prev) / Math.max(M.N, M.prev)) + '%' : '–' }], foot: 'At terabyte scale, moving 80% of the data to add one machine is a disaster.' }; },
       },
       // 3 ─────────────────────────────
@@ -242,7 +242,7 @@ window.DSK = window.DSK || (() => {
                <p>Add and remove nodes. Moved keys are drawn bigger. Notice how uneven the arcs are.</p>`,
         note: ['Catch', 'With one point per node, arc sizes are random: some nodes own far more of the ring than others. Next step fixes that.'],
         scene(api) { ringScene(api, 'ch', { fresh: () => ({ nodes: [0, 1, 2, 3], v: 1, moved: null }) }); },
-        code: st => code('Ring lookup', ['ring = sorted(hash(n) for n in nodes)', '', 'def node_for(key):', '    h = hash(key)', '    i = bisect_left(ring, h)', '    return ring[i % len(ring)]  # wrap', '', '# add a node: only keys between it and', '# its predecessor change owner'], 'py', st.ch.moved ? [7, 8] : [3, 4, 5]),
+        code: st => code('Ring lookup', ['ring = sorted((hash(n), n) for n in nodes)', '', 'def node_for(key):', '    h = hash(key)', '    i = bisect_left(ring, (h,))', '    return ring[i % len(ring)][1]  # wrap', '', '# add a node: only keys between it and', '# its predecessor change owner'], 'py', st.ch.moved ? [7, 8] : [3, 4, 5]),
         panel: ringPanel('ch'),
       },
       // 4 ─────────────────────────────

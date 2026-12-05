@@ -326,7 +326,7 @@ window.DSK = window.DSK || (() => {
       // 3 ─────────────────────────────
       {
         title: 'Quorums: W + R > N', tag: 'Play',
-        body: `<p>Leaderless systems write to <b>N</b> replicas and call it done after <b>W</b> acks; reads ask <b>R</b> replicas and take the newest version. If <b>W + R &gt; N</b>, every read set <b>overlaps</b> every write set, so some replica in the read has the latest write.</p>
+        body: `<p>Leaderless systems write to <b>N</b> replicas and call it done after <b>W</b> acks; reads ask <b>R</b> replicas and take the newest version. If <b>W + R &gt; N</b>, every read set <b>overlaps</b> every write set, so some replica in the read has the latest write (with strict quorums; this alone is not linearizability).</p>
                <p>Start at W = R = 1, write, then read a few times. Then raise W and R. Crash nodes to see writes or reads fail.</p>`,
         note: ['From Dynamo', 'Amazon\'s <b>Dynamo</b> paper (2007) popularised tunable N/W/R. Cassandra, Riak and Voldemort followed. DynamoDB, despite the name, uses a leader per partition.'],
         scene(api) { quorum(api); },

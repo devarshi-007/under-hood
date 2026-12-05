@@ -444,7 +444,7 @@ window.MiniCC = window.MiniCC || (() => {
         title: 'LL vs LR', tag: 'Big idea',
         body: `<p>Why did yacc and bison choose LR? Because LR parsers handle <b>more grammars</b>, including <b>left recursion</b> like <code>E → E + T</code>, the natural way to write left-associative operators.</p>
                <p>Run a naive top-down parser on that rule and watch it recurse forever. Then let the LR parser do it.</p>`,
-        note: ['Today', 'Both camps thrive. Hand-written LL-style parsers (GCC, Clang, Go) give great error messages; LR generators (bison, Ruby’s parser, PostgreSQL’s SQL grammar) excel when a grammar is big and changes often.'],
+        note: ['Today', 'Both camps thrive. Hand-written LL-style parsers (GCC, Clang, Go) give great error messages; LR generators (bison for PostgreSQL’s SQL grammar, MySQL, and older Ruby’s parse.y) excel when a grammar is big and changes often.'],
         scene(api) {
           const st = api.st; let timer = null;
           const draw = () => {

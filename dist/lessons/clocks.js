@@ -205,7 +205,7 @@ window.DSK = window.DSK || (() => {
         title: 'Every clock drifts', tag: 'Play',
         body: `<p>Each computer keeps time with a cheap <b>quartz crystal</b>. No two tick at exactly the same rate: a typical drift of <b>tens of parts per million</b> means a few seconds per day. Speed up time and watch three servers wander apart.</p>
                <p>Press <b>NTP sync</b>: each server asks a time server and corrects itself, but only as accurately as the network delay allows.</p>`,
-        note: ['NTP', 'The <b>Network Time Protocol</b> (David Mills, 1985) typically keeps servers within a few <b>milliseconds</b> over the internet, and much better on a LAN. Never perfectly.'],
+        note: ['NTP', 'The <b>Network Time Protocol</b> (David Mills, 1985) typically keeps servers within tens of <b>milliseconds</b> over the internet, and much better on a LAN. Never perfectly.'],
         scene(api) {
           const st = api.st;
           if (!st.dr) st.dr = { t: 8 * 3600e3, ppm: [62, -45, 18], off: [0, 0, 0], last: null, sync: [] };
@@ -294,7 +294,7 @@ window.DSK = window.DSK || (() => {
                <p>This is a <b>space-time diagram</b>: time flows right. Click lanes to add events, switch to message mode to send. Counters update live.</p>`,
         note: ['The paper', '"Time, Clocks, and the Ordering of Events in a Distributed System" (Lamport, 1978) is one of the most cited papers in computer science. It also introduced <b>state machine replication</b>.'],
         scene(api) { diagram(api, 'd1', { labels: 'L', add: true }); },
-        code: st => { const D = st.d1 || { ev: [] }, e = D.ev[D.ev.length - 1]; return code('Lamport clock: three rules', ['clock = 0', '', 'def on_local_event():', '    clock += 1', '', 'def on_send(msg):', '    clock += 1', '    msg.timestamp = clock', '', 'def on_receive(msg):', '    clock = max(clock, msg.timestamp) + 1'], 'py', !e ? [] : e.kind === 'local' ? [2, 3] : [9, 10]); },
+        code: st => { const D = st.d1 || { ev: [] }, e = D.ev[D.ev.length - 1]; return code('Lamport clock: three rules', ['clock = 0   # per-process state (a class field in real code)', '', 'def on_local_event():', '    clock += 1', '', 'def on_send(msg):', '    clock += 1', '    msg.timestamp = clock', '', 'def on_receive(msg):', '    clock = max(clock, msg.timestamp) + 1'], 'py', !e ? [] : e.kind === 'local' ? [2, 3] : [9, 10]); },
         panel: st => { const D = st.d1 || { ev: [] }; return { title: 'Counters now', rows: [0, 1, 2].map(p => ({ k: 'P' + (p + 1), v: curL(D, p), hl: D.ev.length && D.ev[D.ev.length - 1].p === p })).concat([{ k: 'Events', v: D.ev.length }, { k: 'Messages', v: D.msgs ? D.msgs.length : 0 }]), foot: 'The guarantee: if event a could have <b>caused</b> b, then L(a) &lt; L(b). Ties are broken by process id to get a total order.' }; },
       },
       // 4 ─────────────────────────────
@@ -314,8 +314,8 @@ window.DSK = window.DSK || (() => {
                <p>Build a diagram and click two events to compare their vectors.</p>`,
         note: ['In databases', 'Amazon\'s <b>Dynamo</b> (2007) and Riak used vector clocks to spot concurrent writes to a shopping cart, kept both versions ("siblings") and let the app merge them.'],
         scene(api) { diagram(api, 'd3', { labels: 'V', add: true, select: true }); },
-        code: st => { const D = st.d3, sel = st.d3Sel || []; const cmp = D && sel.length === 2 ? sel.map(i => D.ev[i]) : null; return code('Vector clock for process i', ['V = [0] * N', '', 'def on_event_or_send():', '    V[i] += 1', '', 'def on_receive(msg):', '    V = [max(a, b)'
- , '         for a, b in zip(V, msg.V)]', '    V[i] += 1', '', 'def happened_before(a, b):', '    return all(x <= y for x, y in zip(a, b))', '        and a != b', cmp ? `# ${vstr(cmp[0].V)} vs ${vstr(cmp[1].V)}: ${rel(cmp[0], cmp[1]) === '∥' ? 'concurrent' : 'ordered'}` : '# click two events'], 'py', cmp ? [10, 11, 12, 13] : [6, 7]); },
+        code: st => { const D = st.d3, sel = st.d3Sel || []; const cmp = D && sel.length === 2 ? sel.map(i => D.ev[i]) : null; return code('Vector clock for process i', ['V = [0] * N   # per-process state (a class field in real code)', '', 'def on_event_or_send():', '    V[i] += 1', '', 'def on_receive(msg):', '    V = [max(a, b)'
+ , '         for a, b in zip(V, msg.V)]', '    V[i] += 1', '', 'def happened_before(a, b):', '    return (all(x <= y for x, y in zip(a, b))', '            and a != b)', cmp ? `# ${vstr(cmp[0].V)} vs ${vstr(cmp[1].V)}: ${rel(cmp[0], cmp[1]) === '∥' ? 'concurrent' : 'ordered'}` : '# click two events'], 'py', cmp ? [10, 11, 12, 13] : [6, 7]); },
         panel: st => { const D = st.d3, sel = st.d3Sel || []; if (!D || sel.length < 2) return { title: 'Vectors now', rows: [0, 1, 2].map(p => ({ k: 'P' + (p + 1), v: vstr(curV(D || newD(), p)) })), foot: 'Lanes add events; clicking dots selects them for comparison.' }; const [a, b] = sel.map(i => D.ev[i]), r = rel(a, b); return { title: 'Compare', rows: [{ k: 'V(a)', v: vstr(a.V) }, { k: 'V(b)', v: vstr(b.V) }, { k: 'a ≤ b everywhere?', v: leq(a.V, b.V) ? 'yes' : 'no' }, { k: 'b ≤ a everywhere?', v: leq(b.V, a.V) ? 'yes' : 'no' }, { k: 'Verdict', v: r === '→' ? 'a → b' : r === '←' ? 'b → a' : 'concurrent', hl: true }], foot: r === '∥' ? 'Concurrent writes = a real <b>conflict</b> to resolve, not something a timestamp should silently pick.' : '' }; },
       },
       // 6 ─────────────────────────────

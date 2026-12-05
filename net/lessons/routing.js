@@ -356,7 +356,7 @@
         title: 'Link-state: everyone draws the map', tag: 'Play',
         body: `<p>Who fills in those tables? Inside one network, routers run a <b>link-state</b> protocol (<b>OSPF</b> or <b>IS-IS</b>). Each router <b>floods</b> a list of its links and their costs to every other router, so all of them hold the same map. Then each runs <b>Dijkstra's</b> shortest-path algorithm from itself.</p>
                <p>Run it. Click a cost to cut a link; click a router to change the source.</p>`,
-        note: ['1959', 'Edsger Dijkstra designed the algorithm in about 20 minutes at a café in Amsterdam, without pencil and paper. It now runs inside nearly every ISP network.'],
+        note: ['1956', 'Edsger Dijkstra designed the algorithm in about 20 minutes at a café in Amsterdam in 1956, without pencil and paper, and published it in 1959. It now runs inside nearly every ISP network.'],
         scene(api) {
           const st = api.st, ls = st.ls; let snaps = dijkstra(ls.src, ls.cut), tm = null;
           const draw = () => {

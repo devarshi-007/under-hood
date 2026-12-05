@@ -237,7 +237,7 @@
           const c = st.msg.slice(st.sel * st.size, st.sel * st.size + st.size);
           return { title: `IPv4 header of packet #${st.sel + 1}`, lines: [
             'Version: <span class="n">4</span>     Header length: <span class="n">20</span> bytes',
-            `Total length: <span class="n">${20 + c.length}</span> bytes`,
+            `Total length: <span class="n">${40 + c.length}</span> bytes`,
             `Identification: <span class="n">0x1c46</span>`,
             'Time to live (TTL): <span class="n">64</span>',
             'Protocol: <span class="n">6</span> (TCP)',

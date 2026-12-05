@@ -97,7 +97,7 @@
       {
         title: 'Pull the plug', tag: 'Play',
         body: `<p>Now crash the machine part-way. Toggle which of the three writes made it to disk before the power died and read the verdict.</p>
-               <p>Of the 8 possibilities, only 2 leave the file system <b>consistent</b> with the user's data intact... and one of those is "nothing happened".</p>`,
+               <p>Of the 8 possibilities, only 3 leave the file system <b>consistent</b>: nothing written, only the data block (the append is lost), or all three. Only the last one keeps the new data.</p>`,
         note: ['The crash-consistency problem', 'The disk promises that a single sector write is atomic. It promises nothing about <b>several</b> writes. The file system must make multi-block updates look atomic itself.'],
         scene(api) {
           const st = api.st;

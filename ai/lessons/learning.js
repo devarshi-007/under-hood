@@ -223,7 +223,7 @@
         title: 'Rolling down in 2D', tag: 'Play',
         body: `<p>Now both knobs move at once. The <b>gradient</b> is a vector, one slope per knob, and it points uphill, so we step the opposite way. Each pass over all the training data is called an <b>epoch</b>.</p>
                <p>Click the map to drop the ball anywhere, then run. Watch the line fit itself.</p>`,
-        note: ['That zig-zag', 'The valley is long and thin because size and price aren\'t centred, so descent bounces across it. This is exactly why we normalise inputs (last lesson).'],
+        note: ['That zig-zag', 'The valley is long and thin because the size values aren\'t centred (all positive), so w and b are strongly coupled and descent bounces across it. This is exactly why we normalise inputs (last lesson).'],
         scene(api) {
           const st = api.st; let timer = null;
           const L = K.frame(50, 40, 230, 230, WR, BR), R = K.frame(340, 40, 160, 160, [0, 3], [0, 6.5]), C = K.frame(340, 250, 310, 100, [0, 60], [0, 1]);

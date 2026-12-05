@@ -254,7 +254,7 @@
       // 5 ─────────────────────────────
       {
         title: 'Data hazards & stalls', tag: 'Concept',
-        body: `<p><code>ADD</code> needs B, but <code>LDB</code> only writes B in its WB stage, two cycles too late. If the pipe charges ahead, ADD reads the <b>old</b> B: a <b>data hazard</b>.</p>
+        body: `<p><code>ADD</code> needs A and B, but <code>LDA</code> and <code>LDB</code> only write them in their WB stage, two cycles too late. If the pipe charges ahead, ADD reads the <b>old</b> values: a <b>data hazard</b>.</p>
                <p>The fix: <b>stall</b>. Hold ADD in ID and let empty <b>bubbles</b> flow down the pipe until B is ready. Compare both.</p>`,
         note: ['Who does this?', 'Hardware called the <b>hazard detection unit</b> compares register numbers every cycle. Compilers also help by reordering code to put unrelated work between the two.'],
         scene(api) {
@@ -300,7 +300,7 @@
             mode: m => { st.fm = m; st.fc = 0; },
             done: () => api.toast(st.fm === 'fwd' ? '10 cycles instead of 13, same correct answer' : '13 cycles. Now switch on <b>Forwarding</b>') });
         },
-        code: cw(st => ({ title: 'Forwarding unit (Verilog-ish)', lines: ['<span class="c">// in front of each ALU input</span>', '<span class="k">if</span> (EX_MEM.rd == ID_EX.rs)', '    alu_in = EX_MEM.result;   <span class="c">// from last cycle\'s EX</span>', '<span class="k">else if</span> (MEM_WB.rd == ID_EX.rs)', '    alu_in = MEM_WB.value;    <span class="c">// from a load</span>', '<span class="k">else</span>', '    alu_in = regfile[ID_EX.rs];'], hl: st.fm === 'fwd' ? [1, 2, 3, 4] : [6] })),
+        code: cw(st => ({ title: 'Forwarding unit (Verilog-ish)', lines: ['<span class="c">// in front of each ALU input</span>', '<span class="k">if</span> (EX_MEM.rd == ID_EX.rs)', '    alu_in = EX_MEM.result;   <span class="c">// from last cycle\'s EX</span>', '<span class="k">else if</span> (MEM_WB.rd == ID_EX.rs)', '    alu_in = MEM_WB.value;    <span class="c">// ALU result or load, 2 instrs ago</span>', '<span class="k">else</span>', '    alu_in = regfile[ID_EX.rs];'], hl: st.fm === 'fwd' ? [1, 2, 3, 4] : [6] })),
         panel: st => { const n = lastCycle(sched(P_HAZ, st.fm)); return { title: 'Cost', rows: [{ k: 'Mode', v: st.fm === 'fwd' ? 'forwarding' : 'stall only' }, { k: 'Total cycles', v: n, hl: true }, { k: 'Bubbles', v: n - 9 }, { k: 'Ideal', sub: '5 instr, no hazards', v: 9 }], foot: 'Red arrows: a value taking the shortcut instead of the register file.' }; },
       },
       // 8 ─────────────────────────────

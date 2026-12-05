@@ -179,7 +179,7 @@
             s += T(px + pw + 6, py + hh + lpH / 2 + 12, `${n} line pointers × 4 B`, 'db-s', 'start', 'style="font-size:10px"');
             s += T(px + pw + 6, py + ph - 6, `${n} tuples × ${ts} B`, 'db-s', 'start', 'style="font-size:10px"');
             s += T(px + pw / 2, py + ph + 22, `page ${st.open}: ${n} / ${cap} rows${n >= cap ? ' · FULL' : ''}`, 'db-b');
-            s += T(30, 450, `${fmtN(st.rows)} rows ÷ ${cap} rows/page`, 'db-b', 'start') + T(30, 470, `= ${npages.toLocaleString()} pages = ${fmtB(npages * PAGE)}`, 'db-b', 'start');
+            s += T(30, 450, `${fmtN(st.rows)} rows ÷ ${cap} rows/page`, 'db-b', 'start') + T(30, 470, `= ${npages.toLocaleString('en-US')} pages = ${fmtB(npages * PAGE)}`, 'db-b', 'start');
             api.svg(SVG(760, 560, s));
           };
           api.stage.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (!g) return; st.open = Math.min(22, +g.dataset.id.slice(1)); st.pr = perPage(st.data); st.justIns = false; draw(); api.refresh(); });
@@ -195,7 +195,7 @@
           draw();
         },
         code: st => ({ title: 'Ask PostgreSQL', lines: [DBK.sql('SHOW block_size;'), C('--  8192'), '', DBK.sql("SELECT relpages, reltuples"), DBK.sql("FROM pg_class WHERE relname = 'users';"), C(`--  ${Math.ceil(st.rows / perPage(st.data))} | ${st.rows}`), '', C('-- each row: 23 B header + data, padded to 8'), C(`-- ${st.data} B data → ${tupSize(st.data)} B tuple + 4 B pointer`)], hl: [8] }),
-        panel: st => ({ title: 'Page math', rows: [{ k: 'Page size', v: '8192 B' }, { k: 'Tuple size', sub: '23 B header + data', v: tupSize(st.data) + ' B' }, { k: 'Rows per page', v: perPage(st.data), hl: true }, { k: 'Pages in table', v: Math.ceil(st.rows / perPage(st.data)).toLocaleString() }],
+        panel: st => ({ title: 'Page math', rows: [{ k: 'Page size', v: '8192 B' }, { k: 'Tuple size', sub: '23 B header + data', v: tupSize(st.data) + ' B' }, { k: 'Rows per page', v: perPage(st.data), hl: true }, { k: 'Pages in table', v: Math.ceil(st.rows / perPage(st.data)).toLocaleString('en-US') }],
           foot: 'Fatter rows → fewer per page → more pages to read. This is why <code>SELECT *</code> on wide tables hurts.' }),
       },
       // 2 ─────────────────────────────
@@ -256,7 +256,7 @@
             const F = 300, levels = Math.max(1, Math.ceil(Math.log(st.nrows) / Math.log(F))), pages = Math.ceil(st.nrows / 61);
             let s = R(20, 16, d.W - 40, 96, 'alt', 12);
             s += T(40, 42, `With ${fmtN(st.nrows)} rows (≈ 61 rows/page, index fan-out ≈ 300):`, 'db-b', 'start');
-            const bar = (y, lbl, v, max, cls) => { const w = Math.max(6, (d.W - 330) * Math.log10(v + 1) / Math.log10(max + 1)); return T(40, y + 14, lbl, 'db-t', 'start') + R(200, y, w, 18, cls, 4) + T(206 + w, y + 14, v.toLocaleString() + ' pages', 'db-m', 'start'); };
+            const bar = (y, lbl, v, max, cls) => { const w = Math.max(6, (d.W - 330) * Math.log10(v + 1) / Math.log10(max + 1)); return T(40, y + 14, lbl, 'db-t', 'start') + R(200, y, w, 18, cls, 4) + T(206 + w, y + 14, v.toLocaleString('en-US') + ' pages', 'db-m', 'start'); };
             s += bar(54, 'Seq Scan reads', pages, 2e8, 'hot') + bar(80, 'B-tree lookup reads', levels, 2e8, 'full');
             s += T(40, 140, st.fpath ? (done ? (found ? `✓ found ${st.fk} in ${path.length} page reads` : `✗ ${st.fk} is not in the tree (${path.length} reads to be sure)`) : `reading level ${st.fstep}…`) : 'type a key and press Find', 'db-b', 'start', done ? `style="fill:${found ? 'var(--accent)' : 'var(--bad)'}"` : '');
             api.svg(SVG(d.W, Math.max(560, d.bottom + 90), d.s.replace('', '') + s));
@@ -272,7 +272,7 @@
           api.onLeave(stop); find();
         },
         code: st => ({ title: 'Index lookup', lines: [DBK.sql('CREATE INDEX users_id_idx ON users (id);'), DBK.sql(`SELECT * FROM users WHERE id = ${st.fk};`), '', ' Index Scan using users_id_idx on users', `   Index Cond: (id = ${st.fk})`, '', K('def') + ' lookup(key):', '    node = root', '    ' + K('while not') + ' node.leaf:', '        node = node.child_for(key)   ' + C('# 1 page read'), '    ' + K('return') + ' node.find(key)        ' + C('# → row pointer (ctid)')], hl: [9] }),
-        panel: st => { const F = 300, lv = Math.max(1, Math.ceil(Math.log(st.nrows) / Math.log(F))); const Tr = build(st.keys, st.max); return { title: 'Cost of one lookup', rows: [{ k: 'Our tree: page reads', v: height(Tr), hl: true }, { k: `${fmtN(st.nrows)} rows: B-tree`, v: lv + ' reads' }, { k: `${fmtN(st.nrows)} rows: Seq Scan`, v: Math.ceil(st.nrows / 61).toLocaleString() }], foot: 'The leaf entry holds a <b>ctid</b> (page, slot): one more read fetches the row from the table\'s heap page.' }; },
+        panel: st => { const F = 300, lv = Math.max(1, Math.ceil(Math.log(st.nrows) / Math.log(F))); const Tr = build(st.keys, st.max); return { title: 'Cost of one lookup', rows: [{ k: 'Our tree: page reads', v: height(Tr), hl: true }, { k: `${fmtN(st.nrows)} rows: B-tree`, v: lv + ' reads' }, { k: `${fmtN(st.nrows)} rows: Seq Scan`, v: Math.ceil(st.nrows / 61).toLocaleString('en-US') }], foot: 'The leaf entry holds a <b>ctid</b> (page, slot): one more read fetches the row from the table\'s heap page.' }; },
       },
       // 5 ─────────────────────────────
       {
@@ -304,7 +304,7 @@
           api.onLeave(stop); go();
         },
         code: st => ({ title: 'Range scan', lines: [DBK.sql('SELECT * FROM users'), DBK.sql(`WHERE id BETWEEN ${st.lo} AND ${st.hi}`), DBK.sql('ORDER BY id;'), '', ' Index Scan using users_id_idx on users', `   Index Cond: ((id >= ${st.lo}) AND (id <= ${st.hi}))`, C('   -- no Sort node: leaves are already ordered'), '', 'leaf = descend(root, lo)', K('while') + ' leaf ' + K('and') + ' leaf.first <= hi:', '    emit(keys ' + K('in') + ' [lo, hi])', '    leaf = leaf.next          ' + C('# sibling pointer')], hl: [11] }),
-        panel: st => { const r = rangeScan(build(st.keys, st.max), st.lo, st.hi); return { title: 'Range cost', rows: [{ k: 'Descend', v: r.path.length - 1 + ' reads' }, { k: 'Leaves walked', v: r.leaves.length, hl: true }, { k: 'Rows matched', v: r.hits.length }], foot: 'Cost = height + (matching rows ÷ keys per leaf). Wide ranges eventually lose to a Seq Scan: lesson 3\'s planner decides when.' }; },
+        panel: st => { const r = rangeScan(build(st.keys, st.max), st.lo, st.hi); return { title: 'Range cost', rows: [{ k: 'Descend', v: r.path.length - 1 + ' reads' }, { k: 'Leaves walked', v: r.leaves.length, hl: true }, { k: 'Rows matched', v: r.hits.length }], foot: 'Cost = height + (matching rows ÷ keys per leaf). Wide ranges eventually lose to a Seq Scan: the query planner decides when.' }; },
       },
       // 6 ─────────────────────────────
       {
@@ -340,7 +340,7 @@
           inp.oninput = () => { st.hk = +inp.value || 0; st.hmode = 'eq'; o.querySelectorAll('[data-m]').forEach(x => x.classList.toggle('db-sel', x.dataset.m === 'eq')); draw(); api.refresh(); };
           draw();
         },
-        code: st => ({ title: 'Choosing an index type', lines: [DBK.sql('CREATE INDEX ON users USING hash (id);'), DBK.sql('CREATE INDEX ON users USING btree (id);  -- default'), '', C('-- hash: only the = operator'), DBK.sql(`SELECT * FROM users WHERE id = ${st.hk};`), C('-- btree: =, <, >, BETWEEN, ORDER BY, LIKE \'abc%\''), DBK.sql(`SELECT * FROM users WHERE id BETWEEN ${st.lo} AND ${st.hi};`)], hl: [st.hmode === 'eq' ? 4 : 6] }),
+        code: st => ({ title: 'Choosing an index type', lines: [DBK.sql('CREATE INDEX ON users USING hash (id);'), DBK.sql('CREATE INDEX ON users USING btree (id);  -- default'), '', C('-- hash: only the = operator'), DBK.sql(`SELECT * FROM users WHERE id = ${st.hk};`), C('-- btree: =, <, >, BETWEEN, ORDER BY, LIKE \'abc%\' (with text_pattern_ops)'), DBK.sql(`SELECT * FROM users WHERE id BETWEEN ${st.lo} AND ${st.hi};`)], hl: [st.hmode === 'eq' ? 4 : 6] }),
         panel: st => ({ title: 'Hash vs B+-tree', rows: [{ k: 'Equality', v: 'hash ≈ 1, tree ≈ log n', hl: st.hmode === 'eq' }, { k: 'Range / ORDER BY', v: 'tree only', hl: st.hmode === 'rg' }, { k: 'Bucket for ' + st.hk, v: hsh(st.hk) }], foot: 'Hash function: Fibonacci hashing, <code>(k × 0x9E3779B1) &gt;&gt; 29</code>, keeping the top 3 bits for 8 buckets.' }),
       },
       // 7 ─────────────────────────────
@@ -428,7 +428,7 @@
       {
         title: 'Quick check', tag: 'Recap',
         body: `<p>Pages are the unit of I/O; a Seq Scan reads them all; a B+-tree finds a key in height-many reads and walks leaves for ranges. Keep growing the tree.</p>
-               <p>Next: how the <b>query planner</b> decides between all these access paths, and which join algorithm to use.</p>`,
+               <p>Next: <b>The Buffer Pool</b>, how the database keeps hot pages in RAM so most of these page reads never touch the disk.</p>`,
         scene: treeScene,
         code: st => ({ title: 'Index cheat sheet', lines: [DBK.sql('CREATE INDEX ON orders (customer_id);'), DBK.sql('CREATE INDEX ON orders (customer_id, created_at);'), C('-- composite: sorted by customer, then date'), DBK.sql('CREATE UNIQUE INDEX ON users (email);'), '', C('-- every index speeds reads but slows writes:'), C('-- each INSERT must update every index too')], hl: [] }),
         panel: st => { const Tr = build(st.keys, st.max); return { title: 'Your tree', rows: [{ k: 'Keys', v: st.keys.length }, { k: 'Height', v: height(Tr), hl: true }, { k: 'Max keys per node', v: st.max }] }; },

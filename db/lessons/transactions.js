@@ -456,7 +456,7 @@
       {
         title: 'Snapshot isolation vs SSI', tag: 'Deep dive',
         body: `<p>Repeatable Read in PostgreSQL is <b>snapshot isolation</b>: no blocking reads, but <b>write skew</b> slips through because the two transactions write <i>different</i> rows.</p>
-               <p><b>Serializable Snapshot Isolation</b> (SSI) tracks <b>rw-dependencies</b>: “I read something you then changed”. Two in a cycle form a dangerous structure, so one transaction is aborted. A serial order aborts nothing.</p>`,
+               <p><b>Serializable Snapshot Isolation</b> (SSI) tracks <b>rw-dependencies</b>: “I read something you then changed”. Two read-write dependencies in a row through one "pivot" transaction form a dangerous structure (in this example, a cycle), so one transaction is aborted. A serial order aborts nothing.</p>`,
         note: ['History', 'SSI was published by Cahill, Röhm and Fekete in 2008 and shipped in PostgreSQL 9.1 (2011), making SERIALIZABLE truly serializable without read locks.'],
         scene(api) {
           const st = api.st; st.sc = 'skew'; if (st.level !== 'RR' && st.level !== 'SER') st.level = 'SER'; st.E = null;

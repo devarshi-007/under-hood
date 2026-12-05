@@ -217,12 +217,12 @@
           api.stage.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (!g) return; st.hist = +g.dataset.id.slice(1); draw(); api.refresh(); });
           draw();
         },
-        code: st => ({ title: 'Four families, four APIs', lines: [C('-- key-value (Redis)'), 'SET session:9f2c "{...}" EX 3600', '', C('-- document (MongoDB)'), 'db.products.insertOne({ name: "Lamp", watts: 40 })', '', C('-- wide-column (Cassandra CQL)'), D.sql("INSERT INTO readings (device, ts, temp) VALUES ('d7', now(), 21.5);"), '', C('-- graph (Neo4j Cypher)'), "MATCH (a:Person)-[:FRIEND]->(b) RETURN b.name"], hl: [] }),
+        code: st => ({ title: 'Four families, four APIs', lines: [C('-- key-value (Redis)'), 'SET session:9f2c "{...}" EX 3600', '', C('-- document (MongoDB)'), 'db.products.insertOne({ name: "Lamp", watts: 40 })', '', C('-- wide-column (Cassandra CQL)'), D.sql("INSERT INTO readings (device, ts, temp) VALUES ('d7', toTimestamp(now()), 21.5);"), '', C('-- graph (Neo4j Cypher)'), "MATCH (a:Person)-[:FRIEND]->(b) RETURN b.name"], hl: [] }),
         panel: st => { const n = Math.max(1, Math.ceil(st.qps / 20000)); return { title: 'Capacity (illustrative)', rows: [{ k: 'Traffic', v: D.big(st.qps) + '/s' }, { k: 'Biggest single server', sub: 'assumed', v: '150k/s' }, { k: 'Commodity node', sub: 'assumed', v: '20k/s' }, { k: 'Nodes needed', v: n, hl: true }], foot: 'Capacities are made-up round numbers to show the shape: one machine has a hard ceiling, a cluster grows by adding nodes.' }; },
       },
       // 2 ─────────────────────────────
       {
-        title: 'Same data, four models', tag: 'Play',
+        title: 'Same data, five models', tag: 'Play',
         body: `<p>Users, orders and items, stored five ways. A <b>relational</b> schema splits them into tables and joins. A <b>document</b> store can <b>embed</b> orders inside the user or <b>reference</b> them. <b>Key-value</b> stores opaque blobs. <b>Wide-column</b> groups rows in a <b>partition</b>, sorted by a <b>clustering key</b>.</p>
                <p>Pick a model and a query. Count what gets read.</p>`,
         note: ['The NoSQL rule', 'Relational design starts from the data and normalises. NoSQL design starts from the <b>access patterns</b>: list your queries first, then shape the data so each one is a single lookup.'],
@@ -307,7 +307,7 @@
           api.stage.addEventListener('click', e => { const g = e.target.closest('[data-id]'); if (!g) return; const k = g.dataset.id.slice(1); st.qt[k] = !st.qt[k]; if (!QT.some(([x]) => st.qt[x])) st.qt[k] = true; st.qtLog = null; draw(); api.refresh(); });
           draw();
         },
-        code: st => ({ title: 'Cassandra CQL', lines: [D.sql('CREATE TABLE orders_by_user ('), '  user_id text, order_date date, order_id text, items map&lt;text,int&gt;,', '  ' + D.sql('PRIMARY KEY ((user_id), order_date, order_id)'), ') ' + D.sql('WITH CLUSTERING ORDER BY (order_date DESC);'), '', D.sql('CREATE TABLE orders_by_product ('), '  product text, order_id text, user_id text,', '  ' + D.sql('PRIMARY KEY ((product), order_id));'), '', D.sql('BEGIN BATCH'), D.sql("  INSERT INTO orders_by_user (...) VALUES (...);"), D.sql("  INSERT INTO orders_by_product (...) VALUES (...);"), D.sql('APPLY BATCH;')], hl: st.qtLog && st.qtLog.added ? [9, 10, 11, 12] : [2] }),
+        code: st => ({ title: 'Cassandra CQL', lines: [D.sql('CREATE TABLE orders_by_user ('), '  user_id text, order_date date, order_id text, items map&lt;text,int&gt;,', '  ' + D.sql('PRIMARY KEY ((user_id), order_date, order_id)'), ') ' + D.sql('WITH CLUSTERING ORDER BY (order_date DESC, order_id ASC);'), '', D.sql('CREATE TABLE orders_by_product ('), '  product text, order_id text, user_id text,', '  ' + D.sql('PRIMARY KEY ((product), order_id));'), '', D.sql('BEGIN BATCH'), D.sql("  INSERT INTO orders_by_user (...) VALUES (...);"), D.sql("  INSERT INTO orders_by_product (...) VALUES (...);"), D.sql('APPLY BATCH;')], hl: st.qtLog && st.qtLog.added ? [9, 10, 11, 12] : [2] }),
         panel: st => { const on = QT.filter(([k]) => st.qt[k]); const rows = on.reduce((a, [k]) => a + Object.values(qtRows(st.orders, k)).reduce((x, r) => x + r.length, 0), 0); return { title: 'Copies', rows: [{ k: 'Orders', v: st.orders.length }, { k: 'Query tables', v: on.length }, { k: 'Rows stored', v: rows, hl: true }, { k: 'Copies per order', v: (rows / st.orders.length).toFixed(1) }], foot: 'Storage is cheap; cross-node joins at scale are not. That trade is the heart of query-first design.' }; },
       },
       // 4 ─────────────────────────────

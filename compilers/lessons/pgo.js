@@ -261,7 +261,7 @@
           const o = ov(api, ctl(), () => { st.prof = !st.prof; o.innerHTML = ctl(); wire(); draw(); if (st.prof) api.toast('Budget goes to the <b>hottest</b> call sites'); });
           wire(); draw();
         },
-        code: () => ({ title: 'Ways to give the compiler hints', lines: [src('// 1. a full profile (best): -fprofile-use'), '', src('// 2. hand-written hints'), src('if (__builtin_expect(x < 0, 0))   // "unlikely"'), src('    return -1;'), src('if (x < 0) [[unlikely]]          // C++20 / C23 style'), src('    return -1;'), '', src('// 3. attributes'), src('__attribute__((hot))  int classify(int x);'), src('__attribute__((cold)) void log_error(const char *);')], hl: [0] }),
+        code: () => ({ title: 'Ways to give the compiler hints', lines: [src('// 1. a full profile (best): -fprofile-use'), '', src('// 2. hand-written hints'), src('if (__builtin_expect(x < 0, 0))   // "unlikely"'), src('    return -1;'), src('if (x < 0) [[unlikely]]          // C++20 style'), src('    return -1;'), '', src('// 3. attributes'), src('__attribute__((hot))  int classify(int x);'), src('__attribute__((cold)) void log_error(const char *);')], hl: [0] }),
         panel: st => ({ title: st.prof ? 'Profile-guided' : 'Size heuristic', rows: [{ k: 'Strategy', v: st.prof ? 'hottest first' : 'smallest first' }, { k: 'log_error (0 calls)', v: st.prof ? 'never inlined: cold' : 'maybe, it is small' }, { k: 'Budget', v: st.bud + ' instructions', hl: true }], foot: 'A toy call graph with made-up sizes; real inliners weigh many more factors.' }),
       },
       // 6 ─────────────────────────────

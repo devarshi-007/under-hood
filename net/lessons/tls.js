@@ -189,8 +189,8 @@
     { n: 'EncryptedExtensions', d: -1, k: 'hs', b: 25, f: ['alpn: h2', '(things that were plaintext in TLS 1.2)'], why: 'Already under the handshake keys: an eavesdropper never sees these settings.' },
     { n: 'Certificate', d: -1, k: 'hs', b: 3883, f: ['leaf: CN = example.com', 'intermediate: R11', '(root not sent: the client has it)'], why: 'The chain that proves who the server claims to be. Often the biggest message.' },
     { n: 'CertificateVerify', d: -1, k: 'hs', b: 264, f: ['algorithm: rsa_pss_rsae_sha256', 'signature over the transcript hash (256 B)'], why: 'A signature over every handshake byte so far, made with the certificate\'s private key. Proves the server holds that key.' },
-    { n: 'Finished', d: -1, k: 'hs', b: 52, f: ['verify_data: HMAC over the transcript (32 B)'], why: 'A MAC over the whole transcript: proves nobody changed any earlier message.' },
-    { n: 'Finished', d: 1, k: 'hs', b: 52, f: ['verify_data: HMAC over the transcript (32 B)'], why: 'The client checks the server\'s Finished, then sends its own.' },
+    { n: 'Finished', d: -1, k: 'hs', b: 36, f: ['verify_data: HMAC over the transcript (32 B)'], why: 'A MAC over the whole transcript: proves nobody changed any earlier message.' },
+    { n: 'Finished', d: 1, k: 'hs', b: 36, f: ['verify_data: HMAC over the transcript (32 B)'], why: 'The client checks the server\'s Finished, then sends its own.' },
     { n: 'GET / (HTTP request)', d: 1, k: 'app', b: 120, f: ['application_data', 'encrypted with client application traffic key'], why: 'Sent in the same flight as the client Finished: TLS 1.3 adds just one round trip.' },
     { n: '200 OK (HTTP response)', d: -1, k: 'app', b: 1400, f: ['application_data', 'encrypted with server application traffic key'], why: 'The first byte of the page.' },
   ];
@@ -487,7 +487,7 @@
           draw();
         },
         code: st => { const h = st.hs, all = hsMsgs(h.v, h.hrr), ver = h.v === 13 ? 'TLS 1.3' : 'TLS 1.2', ls = [['$ openssl s_client -connect example.com:443 ' + (h.v === 13 ? '-tls1_3' : '-tls1_2') + ' -msg', 'sh']], hl = [];
-          all.forEach((m, i) => { if (/HTTP/.test(m.n)) return; const dir = m.d > 0 ? '>>>' : '<<<'; if (m.n === 'CCS + Finished') ls.push([`${dir} ${ver}, ChangeCipherSpec [length 0001]`, 'txt']); if (i === h.sel) hl.push(ls.length); ls.push([`${dir} ${ver}, Handshake [length ${m.b.toString(16).padStart(4, '0')}], ${m.n.replace('CCS + ', '')}`, 'txt']); });
+          all.forEach((m, i) => { if (/HTTP/.test(m.n)) return; const dir = m.d > 0 ? '>>>' : '<<<'; if (m.n === 'CCS + Finished') ls.push([`${dir} ${ver}, ChangeCipherSpec [length 0001]`, 'txt']); if (i === h.sel) hl.push(ls.length); ls.push([`${dir} ${ver}, Handshake [length ${Math.max(0, m.b - 4).toString(16).padStart(4, '0')}], ${m.n.replace('CCS + ', '')}`, 'txt']); });
           ls.push(['---', 'txt'], [h.v === 13 ? 'New, TLSv1.3, Cipher is TLS_AES_256_GCM_SHA384' : 'New, TLSv1.2, Cipher is ECDHE-RSA-AES128-GCM-SHA256', 'txt'], ['Server Temp Key: X25519, 253 bits', 'txt']);
           return code('openssl s_client -msg (abridged)', ls, hl); },
         panel: st => { const h = st.hs, ms = hsMsgs(h.v, h.hrr), m = ms[h.sel] || ms[0], nfl = ms[ms.length - 1].fl + 1; return { title: m.n, rows: [...m.f.slice(0, 5).map(f => { const [k, ...v] = f.split(': '); return v.length ? { k, v: v.join(': ') } : { k: f, v: '' }; }), { k: 'Time to first byte', sub: 'TCP + TLS + request', v: fmt((1 + nfl * 0.5) * h.rtt) + ' ms', hl: true }], foot: '<b>{ }</b> encrypted with handshake keys, <b>[ ]</b> with application keys. Keys come from the DH secret through <b>HKDF</b>, mixed with a hash of every message so far, so tampering with any byte breaks Finished.' }; },

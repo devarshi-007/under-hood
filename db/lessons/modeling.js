@@ -510,7 +510,7 @@
         title: 'JSONB, and changing a live schema', tag: 'Deep dive',
         body: `<p><b>JSONB</b> columns store flexible documents, but give up types, constraints and planner statistics per key. And real schemas keep changing: on a live system, use <b>expand/contract</b> so old and new app versions both work at every moment.</p>
                <p>Try both tabs: break a JSONB table, then run a rename two ways.</p>`,
-        note: ['Locks', 'Every <code>ALTER TABLE</code> needs a brief <code>ACCESS EXCLUSIVE</code> lock. Stuck behind one long query, it queues, and everything queues behind it. Set <code>lock_timeout = \'2s\'</code> and retry. Tools such as gh-ost (MySQL) and pgroll (PostgreSQL) automate these patterns.'],
+        note: ['Locks', 'Every <code>ALTER TABLE</code> usually needs a brief <code>ACCESS EXCLUSIVE</code> lock. Stuck behind one long query, it queues, and everything queues behind it. Set <code>lock_timeout = \'2s\'</code> and retry. Tools such as gh-ost (MySQL) and pgroll (PostgreSQL) automate these patterns.'],
         scene(api) {
           const st = api.st; let tm = null;
           const drawJ = () => {

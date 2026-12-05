@@ -291,7 +291,7 @@
       },
       {
         title: 'One add, three encodings', tag: 'Play',
-        body: `<p>The same idea, "add these", in three real ISAs. <b>x86-64</b> packs instructions into <b>1 to 15 bytes</b> of prefixes, opcode, ModRM and immediates. <b>AArch64</b> and <b>RISC-V</b> use exactly <b>4 bytes</b>, always.</p>
+        body: `<p>The same idea, "add these", in three real ISAs. <b>x86-64</b> packs instructions into <b>1 to 15 bytes</b> of prefixes, opcode, ModRM and immediates. <b>AArch64</b> always uses <b>4 bytes</b>, and base <b>RISC-V</b> does too (its optional C extension adds 2-byte forms).</p>
                <p>Switch the operation. Fixed-length ISAs need extra instructions for memory or big numbers.</p>`,
         note: ['Compact too', 'RISC-V\'s optional C extension adds 16-bit forms: <code>c.add a0, a1</code> is <code>0x952E</code>. Arm\'s 32-bit Thumb mode did the same.'],
         scene(api) {

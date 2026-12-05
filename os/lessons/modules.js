@@ -97,7 +97,7 @@
     'static int __init hello_init(void)', '{', '    pr_info("Hello, kernel!\\n");', '    return 0;  // nonzero: load fails', '}', '',
     'static void __exit hello_exit(void)', '{', '    pr_info("Goodbye, kernel!\\n");', '}', '',
     'module_init(hello_init);', 'module_exit(hello_exit);', 'MODULE_LICENSE("GPL");', 'MODULE_AUTHOR("Ada");', 'MODULE_DESCRIPTION("Hello world module");', '',
-    ['# Makefile: Kbuild does the real work', 'sh'], ['obj-m += hello.o', 'sh'], ['KDIR := /lib/modules/$(shell uname -r)/build', 'sh'], ['all:', 'sh'], ['    $(MAKE) -C $(KDIR) M=$(PWD) modules', 'sh'], ['clean:', 'sh'], ['    $(MAKE) -C $(KDIR) M=$(PWD) clean', 'sh'],
+    ['# Makefile: Kbuild does the real work', 'sh'], ['obj-m += hello.o', 'sh'], ['KDIR := /lib/modules/$(shell uname -r)/build', 'sh'], ['all:', 'sh'], ['\t$(MAKE) -C $(KDIR) M=$(PWD) modules', 'sh'], ['clean:', 'sh'], ['    $(MAKE) -C $(KDIR) M=$(PWD) clean', 'sh'],
   ];
   const HL1 = { make: [22, 23, 24, 25], insmod: [4, 5, 6, 7, 8, 15], rmmod: [10, 11, 12, 13, 16], modinfo: [17, 18, 19], lsmod: [], dmesg: [6, 12] };
   const BASE_MODS = [['iwlmvm', '561152', '0'], ['iwlwifi', '585728', '1 iwlmvm'], ['nvme', '65536', '3'], ['ext4', '1118208', '2'], ['snd_hda_intel', '61440', '4']];

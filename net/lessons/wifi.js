@@ -287,7 +287,7 @@
           onBtn(o, b => { st.band = b.dataset.b; o.querySelectorAll('[data-b]').forEach(x => x.classList.toggle('pri', x === b)); api.refresh(); });
           anim(api, draw);
         },
-        code: st => code('What your laptop sees (Linux)', ['$ iw dev wlan0 link', 'Connected to a4:91:b1:2c:07:e3 (on wlan0)', '        SSID: HomeNet', `        freq: ${st.band === '2.4' ? '2437 (channel 6)' : st.band === '5' ? '5500 (channel 100)' : '6115 (channel 33)'}`, `        signal: ${st.band === '2.4' ? -52 : st.band === '5' ? -58 : -61} dBm`, `        tx bitrate: ${st.band === '2.4' ? '144.4 MBit/s MCS 15' : st.band === '5' ? '866.7 MBit/s VHT-MCS 9 80MHz' : '1200.9 MBit/s 80MHz HE-MCS 11'}`], [3], 'sh'),
+        code: st => code('What your laptop sees (Linux)', ['$ iw dev wlan0 link', 'Connected to a4:91:b1:2c:07:e3 (on wlan0)', '        SSID: HomeNet', `        freq: ${st.band === '2.4' ? '2437' : st.band === '5' ? '5500' : '6115'}`, `        signal: ${st.band === '2.4' ? -52 : st.band === '5' ? -58 : -61} dBm`, `        tx bitrate: ${st.band === '2.4' ? '144.4 MBit/s MCS 15' : st.band === '5' ? '866.7 MBit/s VHT-MCS 9 80MHz' : '1200.9 MBit/s 80MHz HE-MCS 11'}`], [3], 'sh'),
         panel: st => { const b = BANDS[st.band]; return { title: st.band + ' GHz band', rows: [{ k: 'Wavelength', v: (lam(b.f) * 100).toFixed(1) + ' cm', hl: true }, { k: 'Loss in the first metre', sub: 'free space', v: fspl1(b.f).toFixed(1) + ' dB' }, { k: '20 MHz channels', v: b.ch }, { k: 'Needs', v: b.w }, { k: 'Through walls', v: b.wall }], foot: 'Microwave ovens heat food at about 2.45 GHz, right in the 2.4 GHz Wi-Fi band, which is why a running microwave can disturb old Wi-Fi.' }; },
       },
       // 2 ─────────────────────────────

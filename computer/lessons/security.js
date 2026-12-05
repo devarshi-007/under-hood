@@ -71,7 +71,7 @@
     put(api, Iso.svg(s, 30, 600, 400));
   }
   const cCode = (fgets, canary) => ['<span class="k">void</span> greet(<span class="k">void</span>) {', '    <span class="k">char</span> name[<span class="n">8</span>];' + (canary ? '      <span class="c">// + canary</span>' : ''),
-    fgets ? '    fgets(name, <span class="k">sizeof</span> name, stdin); <span class="c">// safe</span>' : '    gets(name);      <span class="c">// no length check!</span>',
+    fgets ? '    fgets(name, <span class="k">sizeof</span> name, stdin); <span class="c">// safe</span>' : '    gets(name);      <span class="c">// no length check! (gets was removed in C11)</span>',
     '    printf(<span class="s">"Hi %s\\n"</span>, name);', '}  <span class="c">// return: jump to saved address</span>'];
 
   // ---------- privilege ----------

@@ -442,7 +442,7 @@ window.MiniCC = window.MiniCC || (() => {
         title: 'Lexical errors', tag: 'Play',
         body: `<p>Some characters belong to no token at all: <code>@</code>, <code>#</code> or <code>$</code> mean nothing in Mini. The lexer reports a <b>lexical error</b> with the exact <b>line:column</b>.</p>
                <p>Good lexers then skip the bad character and carry on, so you see <b>every</b> error in one go. Try the presets or type your own.</p>`,
-        note: ['Tabs vs columns', 'Real compilers argue about how to count a tab when reporting columns. Clang and GCC count it as one column by default.'],
+        note: ['Tabs vs columns', 'Real compilers argue about how to count a tab when reporting columns. Clang counts a tab as one column; GCC (11 and later) expands tabs to 8-column stops by default.'],
         scene(api) {
           const st = api.st;
           const draw = () => {

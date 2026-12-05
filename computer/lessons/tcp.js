@@ -124,7 +124,7 @@
         title: 'ACKs and resending', tag: 'Play',
         body: `<p>Trick two: the receiver sends back an <b>ACK</b> (acknowledgement): "I have everything up to piece N". The sender keeps a copy of each piece and starts a <b>timer</b>.</p>
                <p>No ACK before the timer runs out? <b>Send it again.</b> Drop packets and watch TCP heal itself.</p>`,
-        note: ['Shortcut', 'Real TCP doesn\'t always wait for the timer. Three repeated ACKs for the same number mean "a piece is missing", so it resends right away (<b>fast retransmit</b>).'],
+        note: ['Shortcut', 'Real TCP doesn\'t always wait for the timer. Three duplicate ACKs (the same number again and again) mean "a piece is missing", so it resends right away (<b>fast retransmit</b>).'],
         scene(api) {
           const st = api.st; let A = st.arq, iv = null;
           const DY = 1.6, AY = 3.3;
@@ -366,8 +366,8 @@
           draw();
         },
         code: () => ({ title: 'Two kinds of socket (Python)', lines: ['<span class="k">import</span> socket',
-          '<span class="c"># TCP: a reliable, ordered stream</span>', 's = socket.socket(AF_INET, <span class="n">SOCK_STREAM</span>)', 's.connect((<span class="s">"site.example"</span>, <span class="n">443</span>))',
-          '', '<span class="c"># UDP: fire-and-forget datagrams</span>', 'u = socket.socket(AF_INET, <span class="n">SOCK_DGRAM</span>)', 'u.sendto(frame, (<span class="s">"game.example"</span>, <span class="n">3478</span>))'], hl: [2, 6] }),
+          '<span class="c"># TCP: a reliable, ordered stream</span>', 's = socket.socket(socket.AF_INET, socket.<span class="n">SOCK_STREAM</span>)', 's.connect((<span class="s">"site.example"</span>, <span class="n">443</span>))',
+          '', '<span class="c"># UDP: fire-and-forget datagrams</span>', 'u = socket.socket(socket.AF_INET, socket.<span class="n">SOCK_DGRAM</span>)', 'u.sendto(frame, (<span class="s">"game.example"</span>, <span class="n">3478</span>))'], hl: [2, 6] }),
         panel: st => { const U = st.uv || {}; return { title: 'Live comparison', rows: [
           { k: 'UDP screen', v: U.UDP ? (U.UDP.glitch ? 'glitch' : 'smooth') : '–', hl: U.UDP && U.UDP.glitch },
           { k: 'TCP screen', v: U.TCP ? (U.TCP.frozen ? 'FROZEN' : 'smooth') : '–', hl: U.TCP && U.TCP.frozen },

@@ -314,7 +314,7 @@
           o.addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (!b) return; if (b.dataset.o === 'r') st.B = bud0(); else if (!budAlloc(st.B, +b.dataset.o)) api.toast('<b>Out of memory</b> at that order'); draw(); api.refresh(); });
           draw();
         },
-        code: st => ({ title: '$ cat /proc/buddyinfo  (toy: orders 0–6)', lines: [`Node 0, zone Normal ${st.B.free.map(l => N(String(l.length).padStart(3, ' '))).join('')}`, '', C('// kernel API'), `page = alloc_pages(GFP_KERNEL, ${N(2)});  ${C('// 4 contiguous pages')}`, `__free_pages(page, ${N(2)});`, '', C('// the buddy of a block:'), `buddy = addr ^ (${N(1)} &lt;&lt; order);`], hl: st.B.hl ? (st.B.hl.kind === 'free' ? [7] : [3]) : [0] }),
+        code: st => ({ title: '$ cat /proc/buddyinfo  (toy: orders 0–6)', lines: [`Node 0, zone Normal ${st.B.free.map(l => N(String(l.length).padStart(3, ' '))).join('')}`, '', C('// kernel API'), `page = alloc_pages(GFP_KERNEL, ${N(2)});  ${C('// 4 contiguous pages')}`, `__free_pages(page, ${N(2)});`, '', C('// the buddy of a block:'), `buddy_pfn = pfn ^ (${N(1)} &lt;&lt; order);  ${C('// pfn = page frame number')}`], hl: st.B.hl ? (st.B.hl.kind === 'free' ? [7] : [3]) : [0] }),
         panel: st => ({ title: 'Buddy allocator', rows: [{ k: 'Used blocks', v: st.B.used.length }, { k: 'Free pages', v: st.B.free.reduce((a, l, o) => a + l.length * (1 << o), 0) + ' / 64', hl: true }, { k: 'Largest free', v: (() => { for (let o = MAXO; o >= 0; o--) if (st.B.free[o].length) return (1 << o) + ' pages'; return 'none'; })() }], foot: 'Merging is cheap because a block\'s buddy is found with one XOR. The price: a 5-page request gets 8 pages.' }),
       },
       // 7 ─────────────────────────────

@@ -349,7 +349,7 @@
       // 5 ─────────────────────────────
       {
         title: 'Hit ratio vs pool size', tag: 'Play',
-        body: `<p>Real access patterns are <b>skewed</b>: a few pages get most requests. So a modest pool catches most of them, and each extra frame helps less. But misses are so expensive that going from 90% to 99% hits makes the average access about <b>8× faster</b>.</p>
+        body: `<p>Real access patterns are <b>skewed</b>: a few pages get most requests. So a modest pool catches most of them, and each extra frame helps less. But misses are so expensive that going from 90% to 99% hits makes the average access about <b>9× faster</b>.</p>
                <p>Drag the pool size on a Zipf workload (300 pages).</p>`,
         note: ['Rule of thumb', 'A common starting point for PostgreSQL is <code>shared_buffers</code> ≈ 25% of RAM, leaving the rest to the OS page cache (the Deep dive shows the trade-off). Healthy OLTP systems usually see 99%+ buffer hits.'],
         scene(api) {
@@ -412,9 +412,9 @@
             api.refresh(); });
           api.onLeave(stop); start(); draw();
         },
-        code: st => ({ title: 'postgresql.conf', lines: [C('# checkpoints'), 'checkpoint_timeout = ' + N('5min'), 'max_wal_size = ' + N('1GB') + '          ' + C('# or when this much WAL'), 'checkpoint_completion_target = ' + N(st.spread ? '0.9' : '0.0') + (st.spread ? '' : '  ' + C('# burst!')), '', C('# background writer'), 'bgwriter_delay = ' + N('200ms'), 'bgwriter_lru_maxpages = ' + N(st.bg ? '100' : '0') + (st.bg ? '' : '   ' + C('# disabled')), 'bgwriter_lru_multiplier = ' + N('2.0'), '', C('-- who wrote the pages? (PostgreSQL 17+)'), DBA.sql("SELECT backend_type, writes FROM pg_stat_io WHERE object = 'relation';")], hl: [st.spread ? 3 : 3, 7] }),
+        code: st => ({ title: 'postgresql.conf', lines: [C('# checkpoints'), 'checkpoint_timeout = ' + N('5min'), 'max_wal_size = ' + N('1GB') + '          ' + C('# or when this much WAL'), 'checkpoint_completion_target = ' + N(st.spread ? '0.9' : '0.0') + (st.spread ? '' : '  ' + C('# burst!')), '', C('# background writer'), 'bgwriter_delay = ' + N('200ms'), 'bgwriter_lru_maxpages = ' + N(st.bg ? '100' : '0') + (st.bg ? '' : '   ' + C('# disabled')), 'bgwriter_lru_multiplier = ' + N('2.0'), '', C('-- who wrote the pages? (PostgreSQL 16+)'), DBA.sql("SELECT backend_type, writes FROM pg_stat_io WHERE object = 'relation';")], hl: [st.spread ? 3 : 3, 7] }),
         panel: st => { const c = st.wb.cnt, tot = c.backend + c.clean + c.ckpt || 1; return { title: 'Who wrote dirty pages', rows: [{ k: 'checkpointer', v: c.ckpt }, { k: 'background writer', v: c.clean }, { k: 'query backends', v: `${c.backend} (${(c.backend / tot * 100).toFixed(0)}%)`, hl: c.backend / tot > 0.2 }],
-          foot: 'Writes from query backends are the ones users feel. Older PostgreSQL versions show them as <code>buffers_backend</code> in <code>pg_stat_bgwriter</code>.' }; },
+          foot: 'Writes from query backends are the ones users feel. PostgreSQL 15 and earlier show them as <code>buffers_backend</code> in <code>pg_stat_bgwriter</code>.' }; },
       },
       // 7 ─────────────────────────────
       {
