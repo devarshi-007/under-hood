@@ -221,3 +221,8 @@ svg .box.tint .fl{fill:color-mix(in srgb,var(--tint) 55%,#000)}
 svg .box.tint .fr{fill:color-mix(in srgb,var(--tint) 75%,#000)}
 .toast.up{bottom:auto;top:16px;transform:translate(-50%,-80px)} .toast.up.show{transform:translate(-50%,0)}
 #stage svg.scene.na{animation:none}
+
+/* Buy me a coffee */
+.bmc{position:fixed;right:18px;bottom:18px;z-index:50;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;background:#ffdd00;color:#1b1b1f;font:700 14px/1 var(--sans,system-ui);text-decoration:none;border:2px solid #1b1b1f;box-shadow:3px 3px 0 #1b1b1f;transition:transform .15s,box-shadow .15s}
+.bmc:hover{transform:translate(-1px,-2px);box-shadow:4px 5px 0 #1b1b1f}
+@media (max-width:700px){.bmc span{display:none}.bmc{padding:10px 12px}}
