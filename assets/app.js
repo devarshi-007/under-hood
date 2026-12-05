@@ -1,13 +1,14 @@
 // The Machine Inside: course engine
 (function () {
   const UNITS = [
-    { t: 'Information', l: [['bits', 'Bits & Switches'], ['text', 'Text & Pictures'], ['numbers', 'Negative Numbers & Hex']] },
+    { t: 'Information', l: [['bits', 'Bits & Switches'], ['text', 'Text & Pictures'], ['numbers', 'Negative Numbers & Hex'], ['floats', 'Fractions & Floating Point']] },
     { t: 'Logic', l: [['transistors', 'Transistors'], ['gates', 'Logic Gates'], ['adders', 'Building an Adder'], ['latches', 'Remembering a Bit'], ['clock', 'The Clock']] },
-    { t: 'The CPU', l: [['alu', 'Registers & the ALU'], ['fetch', 'Fetch, Decode, Execute'], ['assembly', 'Machine Code'], ['branches', 'Jumps & Loops']] },
-    { t: 'Memory', l: [['ram', 'RAM & Addresses'], ['cache', 'Caches'], ['vm', 'Virtual Memory'], ['storage', 'SSDs & Disks']] },
-    { t: 'Input & Output', l: [['bus', 'Buses'], ['interrupts', 'Interrupts'], ['display', 'Pixels on a Screen']] },
-    { t: 'Software', l: [['os', 'The Operating System'], ['scheduling', 'Scheduling'], ['compilers', 'From Code to Machine']] },
-    { t: 'The Big Picture', l: [['gpu', 'GPUs'], ['network', 'Networking'], ['keypress', 'One Keypress, End to End']] },
+    { t: 'The CPU', l: [['alu', 'Registers & the ALU'], ['fetch', 'Fetch, Decode, Execute'], ['assembly', 'Machine Code & Assembly'], ['branches', 'Jumps & Loops'], ['stack', 'The Stack & Function Calls'], ['pipeline', 'Pipelining'], ['modern', 'Modern CPU Tricks']] },
+    { t: 'Memory & Storage', l: [['ram', 'RAM & Addresses'], ['cache', 'Caches'], ['vm', 'Virtual Memory'], ['storage', 'SSDs & Hard Drives']] },
+    { t: 'Input & Output', l: [['bus', 'Buses & Devices'], ['interrupts', 'Interrupts'], ['display', 'Pixels on a Screen']] },
+    { t: 'Software', l: [['boot', 'Booting Up'], ['os', 'The Operating System'], ['processes', 'Processes & Threads'], ['scheduling', 'Scheduling'], ['files', 'File Systems'], ['compilers', 'From Code to Machine']] },
+    { t: 'Networking', l: [['network', 'Packets & IP'], ['tcp', 'TCP: Reliable Delivery'], ['web', 'Loading a Web Page']] },
+    { t: 'The Big Picture', l: [['gpu', 'GPUs & Parallelism'], ['security', 'Security & Exploits'], ['keypress', 'One Keypress, End to End']] },
   ];
   const $ = s => document.querySelector(s);
   const store = {
@@ -76,7 +77,7 @@
   const api = {
     get st() { return cur.st; },
     get stage() { return $('#stage'); },
-    svg(html) { $('#stage').innerHTML = html; },
+    svg(html) { const st = $('#stage'); const again = st.dataset.drawn; st.innerHTML = html; if (again) st.querySelector('svg')?.classList.add('na'); st.dataset.drawn = 1; },
     overlay(html, pos = 'top') { const o = $('#overlay'); o.className = 'overlay ' + pos; o.innerHTML = html; return o; },
     refresh() { renderSide(); },
     onLeave(fn) { leave.push(fn); },
@@ -109,10 +110,10 @@
       <h2>${S.title}</h2>${S.body || ''}
       ${S.note ? `<div class="note"><span class="ni">💡</span><div><span class="nl">${S.note[0]}</span>${S.note[1]}</div></div>` : ''}
       ${S.quiz ? '<div class="quiz" id="quiz"></div>' : ''}
-      <div class="navbtns"><button id="bk" ${cur.i === 0 ? 'disabled' : ''}>← Back</button>
-      <button class="nx" id="nx" ${cur.i === n - 1 && !(nextL && Course.lessons[nextL.id]) ? 'disabled' : ''}><span>${nextLabel}</span><span>→</span></button></div>`;
-    $('#bk').onclick = () => go(cur.i - 1);
-    $('#nx').onclick = () => cur.i < n - 1 ? go(cur.i + 1) : (location.hash = '#/' + nextL.id);
+      <div class="navbtns"><button id="tmi-bk" ${cur.i === 0 ? 'disabled' : ''}>← Back</button>
+      <button class="nx" id="tmi-nx" ${cur.i === n - 1 && !(nextL && Course.lessons[nextL.id]) ? 'disabled' : ''}><span>${nextLabel}</span><span>→</span></button></div>`;
+    $('#tmi-bk').onclick = () => go(cur.i - 1);
+    $('#tmi-nx').onclick = () => cur.i < n - 1 ? go(cur.i + 1) : (location.hash = '#/' + nextL.id);
     if (S.quiz) renderQuiz(S);
   }
   function renderQuiz(S) {
@@ -134,7 +135,7 @@
     $('#code').style.display = code ? '' : 'none';
     if (code) {
       $('#codeT').textContent = code.title || 'Under the hood';
-      $('#codeB').innerHTML = code.lines.map((l, k) => `<div class="${(code.hl || []).includes(k) ? 'hl' : ''} ${(code.dim || []).includes(k) ? 'dim' : ''}"><i>${k + 1}</i>${l || ' '}</div>`).join('');
+      $('#codeB').innerHTML = code.lines.map((l, k) => `<div class="${(code.hl || []).includes(k) ? 'hl' : ''} ${(code.dim || []).includes(k) ? 'dim' : ''}"><i>${k + 1}</i><span>${l || ' '}</span></div>`).join('');
     }
     $('#panel').style.display = panel ? '' : 'none';
     if (panel) $('#panel').innerHTML = `<h3>${panel.title}</h3>` + (panel.rows || []).map(r =>
@@ -148,12 +149,12 @@
     const c = $('#steps .cur'); if (c) $('#steps').scrollLeft = c.offsetLeft - $('#steps').clientWidth / 2 + c.clientWidth / 2;
   }
   $('#steps').addEventListener('click', e => { const s = e.target.closest('.st'); if (s) go(+s.dataset.k); });
-  $('#pv').onclick = () => cur.i > 0 && go(cur.i - 1);
-  $('#nv').onclick = () => cur.i < cur.L.steps.length - 1 && go(cur.i + 1);
+  $('#tmi-pv').onclick = () => cur.i > 0 && go(cur.i - 1);
+  $('#tmi-nv').onclick = () => cur.i < cur.L.steps.length - 1 && go(cur.i + 1);
   addEventListener('keydown', e => {
     if (/INPUT|TEXTAREA/.test(document.activeElement.tagName)) return;
-    if (e.key === 'ArrowRight') $('#nv').click();
-    if (e.key === 'ArrowLeft') $('#pv').click();
+    if (e.key === 'ArrowRight') $('#tmi-nv').click();
+    if (e.key === 'ArrowLeft') $('#tmi-pv').click();
   });
   $('#menuBtn').onclick = () => document.body.classList.toggle('menu');
 
@@ -162,5 +163,9 @@
     open(id, s ? +s - 1 : 0);
   }
   addEventListener('hashchange', route);
-  addEventListener('DOMContentLoaded', route);
+  // load every lesson file listed in UNITS; missing ones simply show as "soon"
+  addEventListener('DOMContentLoaded', () => {
+    let left = ALL.length;
+    ALL.forEach(x => { const sc = document.createElement('script'); sc.src = 'lessons/' + x.id + '.js'; sc.onload = sc.onerror = () => { if (--left === 0) route(); }; document.body.appendChild(sc); });
+  });
 })();

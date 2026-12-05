@@ -23,7 +23,7 @@ button{font-family:inherit;color:inherit}
 code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px solid var(--line);padding:0 .3em;border-radius:5px}
 
 /* ---------- top bar ---------- */
-.top{height:62px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
+.hdr{height:62px;display:flex;align-items:center;gap:14px;padding:0 18px;border-bottom:1px solid var(--line);background:var(--bg)}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:19px;letter-spacing:-.02em;text-decoration:none;color:var(--ink)}
 .logo .mk{width:34px;height:34px;border-radius:9px;background:var(--ink);display:grid;place-items:center}
 .logo .mk svg{width:22px;height:22px}
@@ -31,7 +31,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px
 .tabs{display:flex;gap:6px;margin-left:24px}
 .tabs a{display:flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;text-decoration:none;color:var(--ink);font-weight:600}
 .tabs a.act{background:var(--accent);color:#fff}
-.top .sp{flex:1}
+.hdr .sp{flex:1}
 .ibtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;display:grid;place-items:center;font-size:16px}
 .ibtn:hover{border-color:var(--accent)}
 #menuBtn{display:none}
@@ -219,3 +219,4 @@ svg .box.tint .ft{fill:var(--tint)}
 svg .box.tint .fl{fill:color-mix(in srgb,var(--tint) 55%,#000)}
 svg .box.tint .fr{fill:color-mix(in srgb,var(--tint) 75%,#000)}
 .toast.up{bottom:auto;top:16px;transform:translate(-50%,-80px)} .toast.up.show{transform:translate(-50%,0)}
+#stage svg.scene.na{animation:none}

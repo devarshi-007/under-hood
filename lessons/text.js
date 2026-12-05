@@ -165,7 +165,7 @@
         ],
         scene(api) { drawPixels(api, PRESETS.heart, -1, false); },
         panel: () => ({ title: 'You learned', rows: [{ k: 'ASCII / Unicode', sub: 'letters → numbers', v: 'A = 65' }, { k: 'Pixels', sub: 'images → grids', v: '1 row = 1 byte' }, { k: 'RGB', sub: '3 bytes per colour', v: '16.7 M' }, { k: 'Meaning', sub: 'decided by the reader', v: '🔑' }],
-          foot: 'Next up: what <b>is</b> a switch inside a chip? Meet the transistor.' }),
+          foot: 'Next up: how computers store <b>negative numbers</b>, and why programmers love hexadecimal.' }),
       },
     ],
   });
