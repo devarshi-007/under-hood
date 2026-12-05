@@ -156,6 +156,7 @@ code{font-family:var(--mono);font-size:.88em;background:var(--panel2);border:1px
 .code .ch .ci{color:var(--accent)}
 .code pre{margin:0;background:var(--code-bg);color:var(--code-ink);font:13px/1.75 var(--mono);padding:12px 0;border-radius:0 0 var(--r) var(--r);overflow:auto}
 .code pre div{padding:0 16px 0 0;display:flex;white-space:pre;transition:background .2s}
+.code pre div>span{white-space:pre-wrap;overflow-wrap:anywhere;min-width:0;flex:1}
 .code pre div i{font-style:normal;width:40px;flex:none;text-align:right;padding-right:14px;color:#6b6d75}
 .code pre div.hl{background:color-mix(in srgb,var(--accent) 22%,transparent);box-shadow:inset 3px 0 var(--accent)}
 .code pre div.dim{opacity:.4}
