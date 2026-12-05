@@ -10,5 +10,6 @@ window.COURSE = {
     { t: 'Using LLMs', l: [['prompting', 'Prompting & Sampling'], ['apis', 'Calling a Model API'], ['tools', 'Structured Output & Tool Use']] },
     { t: 'Building AI Systems', l: [['rag', 'Retrieval-Augmented Generation'], ['agents', 'Agents'], ['evals', 'Evaluations']] },
     { t: 'Production', l: [['finetuning', 'Fine-Tuning & LoRA'], ['serving', 'Serving: Speed & Cost'], ['safety', 'Safety & Guardrails']] },
+    { t: 'Advanced AI Engineering', l: [['mcp', 'Model Context Protocol (MCP)'], ['multimodal', 'Multimodal: Vision & Audio'], ['memory', 'Long Context & Agent Memory'], ['multiagent', 'Multi-Agent Systems'], ['llmops', 'LLMOps: Observability & Monitoring']] },
   ],
 };

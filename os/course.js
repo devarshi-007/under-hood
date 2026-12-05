@@ -9,5 +9,6 @@ window.COURSE = {
     { t: 'Memory', l: [['addrspace', 'Address Spaces'], ['paging', 'Paging & Page Tables'], ['replacement', 'Page Replacement'], ['malloc', 'Memory Allocators']] },
     { t: 'Storage & Devices', l: [['devices', 'Devices, Drivers & Interrupts'], ['filesystems', 'File Systems'], ['journaling', 'Crash Consistency']] },
     { t: 'Advanced', l: [['ipc', 'Pipes, Signals & Sockets'], ['isolation', 'Protection & Isolation'], ['virtualization', 'Containers & Virtual Machines']] },
+    { t: 'Kernel Internals', l: [['modules', 'Kernel Modules & Drivers'], ['ebpf', 'eBPF: Programming the Kernel'], ['netstack', 'The Network Stack'], ['rcu', 'Lock-Free & RCU'], ['perf', 'Performance Tools & Tracing']] },
   ],
 };

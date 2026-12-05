@@ -8,5 +8,6 @@ window.COURSE = {
     { t: 'Meaning', l: [['ast', 'Abstract Syntax Trees'], ['scopes', 'Names, Scopes & Symbol Tables'], ['types', 'Type Checking'], ['inference', 'Type Inference']] },
     { t: 'The Middle End', l: [['ir', 'Intermediate Representation'], ['ssa', 'Control Flow & SSA'], ['optimize', 'Classic Optimizations'], ['dataflow', 'Dataflow Analysis']] },
     { t: 'The Back End', l: [['isel', 'Instruction Selection'], ['regalloc', 'Register Allocation'], ['codegen', 'Calling Conventions & Code Generation'], ['runtime', 'Runtimes, GC & JITs']] },
+    { t: 'Advanced Topics', l: [['linking', 'Linkers & Loaders'], ['llvm', 'Inside LLVM'], ['loops', 'Loop Optimizations & Vectorization'], ['pgo', 'LTO & Profile-Guided Optimization'], ['debuginfo', 'Debug Info & Debuggers']] },
   ],
 };

@@ -74,18 +74,18 @@ const saved = localStorage.getItem('tmi:theme'); if (saved) document.documentEle
 function toggleTheme() { const n = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark'; document.documentElement.dataset.theme = n; localStorage.setItem('tmi:theme', JSON.stringify(n)); }
 
 const COURSES = [
-  { id: 'computer', name: 'The Machine Inside', lvl: 'Start here', n: 35,
+  { id: 'computer', name: 'The Machine Inside', lvl: 'Start here', n: 40,
     desc: 'How a computer works end to end: from a single bit, through transistors, gates and a CPU you can program, to memory, the OS, networks and one keypress travelling all the way to a pixel.',
-    units: ['Information', 'Logic', 'The CPU', 'Memory & Storage', 'Input & Output', 'Software', 'Networking', 'The Big Picture'] },
-  { id: 'ai', name: 'AI Engineering', lvl: 'Beginner → expert', n: 18,
+    units: ['Information', 'Logic', 'The CPU', 'Memory & Storage', 'Input & Output', 'Software', 'Networking', 'The Big Picture', 'Going Deeper'] },
+  { id: 'ai', name: 'AI Engineering', lvl: 'Beginner → expert', n: 23,
     desc: 'From "what is learning?" to shipping AI systems: train a neuron, watch attention work, then prompt, call APIs, use tools, build RAG and agents, evaluate, fine-tune and serve.',
-    units: ['Foundations', 'Neural Networks', 'Language Models', 'Using LLMs', 'Building AI Systems', 'Production'] },
-  { id: 'compilers', name: 'Compiler Craft', lvl: 'Beginner → expert', n: 18,
+    units: ['Foundations', 'Neural Networks', 'Language Models', 'Using LLMs', 'Building AI Systems', 'Production', 'Advanced AI Engineering'] },
+  { id: 'compilers', name: 'Compiler Craft', lvl: 'Beginner → expert', n: 23,
     desc: 'Build a compiler in your head: lex and parse a tiny language, check types, turn it into IR and SSA, optimise it, allocate registers and generate real machine code.',
-    units: ['The Front End', 'Meaning', 'The Middle End', 'The Back End'] },
-  { id: 'os', name: 'Operating Systems', lvl: 'Beginner → expert', n: 18,
+    units: ['The Front End', 'Meaning', 'The Middle End', 'The Back End', 'Advanced Topics'] },
+  { id: 'os', name: 'Operating Systems', lvl: 'Beginner → expert', n: 23,
     desc: 'Inside the kernel: system calls, processes and threads, scheduling, locks and deadlock, paging and allocators, file systems and crash safety, up to containers and VMs.',
-    units: ['Foundations', 'Processes & Concurrency', 'Memory', 'Storage & Devices', 'Advanced'] },
+    units: ['Foundations', 'Processes & Concurrency', 'Memory', 'Storage & Devices', 'Advanced', 'Kernel Internals'] },
 ];
 
 // small isometric illustration per course
