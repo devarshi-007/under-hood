@@ -53,7 +53,7 @@
     <div>
       <div class="kick">Interactive courses · free · no sign-up</div>
       <h1>Learn how it <em>really</em> works, by playing with it.</h1>
-      <p>Seven courses that take you from complete beginner to expert. Every step is a live toy you click, drag and run, with short explanations and real code beside it.</p>
+      <p>Eight courses that take you from complete beginner to expert. Every step is a live toy you click, drag and run, with short explanations and real code beside it.</p>
       <div class="chips"><span>🧩 Hands-on scenes</span><span>⌨️ Arrow keys to step</span><span>💾 Progress saved in your browser</span></div>
     </div>
     <div id="heroArt"></div>
@@ -95,6 +95,9 @@ const COURSES = [
   { id: 'dist', name: 'Distributed Systems', lvl: 'Beginner → expert', n: 16,
     desc: 'Many machines acting as one: failures and partitions, clocks and ordering, replication and consistency, Raft consensus you can break, sharding, and logs with exactly-once delivery.',
     units: ['Why It Is Hard', 'Agreement', 'At Scale', 'In Production'] },
+  { id: 'lang', name: 'How Programming Languages Work', lvl: 'Beginner → expert', n: 16,
+    desc: 'What happens under Python, JavaScript, Java, Go and Rust: interpreters and bytecode VMs, JITs and inline caches, type systems, generics and dispatch, closures, garbage collection, ownership, async and how to design your own language.',
+    units: ['Foundations', 'Running Code', 'Types & Abstractions', 'Memory & Safety', 'Concurrency & Ecosystem'] },
 ];
 
 // small isometric illustration per course
@@ -140,6 +143,12 @@ const ART = {
     Iso.reset(24); let s = Iso.box(-0.6, -0.6, -0.35, 7.6, 6.2, 0.35, { cls: 'board' }); const N = [[0, 0.4], [3, 0], [5.6, 1.2], [0.6, 3.6], [4, 4]];
     N.forEach((a, i) => { if (i) s += Iso.line([[N[0][0] + .5, N[0][1] + .5, 1.2], [a[0] + .5, a[1] + .5, 1.2]], 'wire live'); });
     N.map((p, i) => [p, i]).sort((a, b) => a[0][0] + a[0][1] - b[0][0] - b[0][1]).forEach(([[x, y], i]) => s += Iso.box(x, y, 0, 1, 1, i ? 1.4 : 2.2, { cls: i ? '' : 'on' }));
+    return Iso.svg(s, 20, 200, 200);
+  },
+  lang() {
+    Iso.reset(24); let s = Iso.box(-0.6, -0.6, -0.35, 7.6, 5.4, 0.35, { cls: 'board' });
+    ['src', 'ast', 'vm'].forEach((t, i) => s += Iso.box(0.2 + i * 2.3, 0.4, 0, 1.6, 1.6, 0.6 + i * 0.5, { cls: i === 2 ? 'on' : '', extra: Iso.textL(0.2 + i * 2.3 + 0.8, 2.0, (0.6 + i * 0.5) / 2, t, '', 11) }));
+    for (let i = 0; i < 3; i++) s += Iso.box(0.4 + i * 2.2, 3.2, 0, 1.2, 1.2, 0.3 + i * 0.3, { cls: i === 2 ? 'on' : 'plain' });
     return Iso.svg(s, 20, 200, 200);
   },
 };

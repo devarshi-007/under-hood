@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>How Programming Languages Work · From zero to expert</title>
+<link rel="stylesheet" href="../assets/app.css">
+</head>
+<body>
+<header class="hdr">
+  <button class="ibtn" id="menuBtn" title="Lessons">☰</button>
+  <a class="logo" href="../index.html"><span class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#f4a51c" stroke-width="2"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg></span><span class="lt"></span></a>
+  <nav class="tabs"><a href="../index.html">🏠 All courses</a><a class="act" href="#">📖 Learn</a></nav>
+  <div class="sp"></div>
+  <button class="ibtn" onclick="toggleTheme()" title="Theme">◐</button>
+</header>
+
+<div class="app">
+  <aside class="side">
+    <div class="tree" id="tree"></div>
+    <div class="prog">Progress <span class="bar"><i id="progBar"></i></span><span id="progN">0 / 0</span></div>
+  </aside>
+
+  <section class="center">
+    <div class="card lesson">
+      <div class="lhead"><h1 id="lt"></h1><div class="meta" id="lmeta"></div></div>
+      <div class="stagewrap">
+        <div id="stage"></div>
+        <div class="overlay" id="overlay"></div>
+        <div class="toast" id="toast"></div>
+      </div>
+    </div>
+    <div class="card stepper">
+      <div class="row"><span>In this lesson</span><span class="kb"><kbd>←</kbd><kbd>→</kbd> to step <b id="stepN"></b></span></div>
+      <div class="track"><button class="arr" id="tmi-pv">‹</button><div class="steps" id="steps"></div><button class="arr" id="tmi-nv">›</button></div>
+    </div>
+  </section>
+
+  <aside class="right">
+    <div class="card stepcard" id="card"></div>
+    <div class="card code" id="code"><div class="ch"><span class="ci">☰</span><span id="codeT"></span></div><pre id="codeB"></pre></div>
+    <div class="card panel" id="panel"></div>
+  </aside>
+</div>
+
+<script src="course.js"></script>
+<script src="../assets/iso.js"></script>
+<script src="../assets/app.js"></script>
+<a class="bmc" href="https://buymeacoffee.com/dev_rishi" target="_blank" rel="noopener">☕ <span>Buy me a coffee</span></a>
+</body>
+</html>
